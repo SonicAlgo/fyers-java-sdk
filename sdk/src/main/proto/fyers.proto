@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+import "google/protobuf/wrappers.proto";
+
+option java_package = "io.github.sonicalgo.fyers.proto";
+option java_outer_classname = "FyersProto";
+
+// Market depth level with price, quantity, and order count
+message MarketLevel {
+    google.protobuf.Int64Value price = 1;                // Price (scaled by 100)
+    google.protobuf.UInt32Value qty  = 2;                // Quantity
+    google.protobuf.UInt32Value nord = 3;                // Number of orders
+    google.protobuf.UInt32Value num = 4;                 // Level number
+}
+
+// Market depth with bid/ask levels
+message Depth {
+    google.protobuf.UInt64Value tbq = 1;                 // Total Buy Quantity
+    google.protobuf.UInt64Value tsq = 2;                 // Total Sell Quantity
+    repeated MarketLevel asks = 3;                       // Ask List
+    repeated MarketLevel bids = 4;                       // Bid List
+}
+
+// Basic quote data
+message Quote {
+    google.protobuf.Int64Value  ltp = 1;                 // Last Traded Price (scaled by 100)
+    google.protobuf.UInt32Value ltt = 2;                 // Last Traded Time (epoch)
+    google.protobuf.UInt32Value ltq = 3;                 // Last Traded Quantity
+    google.protobuf.UInt64Value vtt = 4;                 // Volume Traded Today
+    google.protobuf.UInt64Value vtt_diff = 5;            // Difference in VTT
+    google.protobuf.UInt64Value oi = 6;                  // Open Interest
+    google.protobuf.Int64Value  ltpc = 7;                // LTP Change (scaled by 100)
+}
+
+// Extended quote with additional fields
+message ExtendedQuote {
+    google.protobuf.Int64Value atp = 1;                  // Average Trade Price (scaled by 100)
+    google.protobuf.Int64Value cp = 2;                   // Close Price (scaled by 100)
+    google.protobuf.UInt32Value lc = 3;                  // Lower Circuit
+    google.protobuf.UInt32Value uc = 4;                  // Upper Circuit
+    google.protobuf.Int64Value yh = 5;                   // Yearly High (scaled by 100)
+    google.protobuf.Int64Value yl = 6;                   // Yearly Low (scaled by 100)
+    google.protobuf.UInt64Value poi = 7;                 // Previous OI
+    google.protobuf.Int64Value  oich = 8;                // OI Change
+    google.protobuf.UInt32Value pc = 9;                  // Previous Close
+}
+
+// Daily OHLC quote
+message DailyQuote {
+    google.protobuf.Int64Value do = 1;                   // Day Open (scaled by 100)
+    google.protobuf.Int64Value dh = 2;                   // Day High (scaled by 100)
+    google.protobuf.Int64Value dl = 3;                   // Day Low (scaled by 100)
+    google.protobuf.Int64Value dc = 4;                   // Day Close (scaled by 100)
+    google.protobuf.UInt64Value dhoi = 5;                // Day High OI
+    google.protobuf.UInt64Value dloi = 6;                // Day Low OI
+}
+
+// OHLCV candle data
+message OHLCV {
+    google.protobuf.Int64Value open = 1;                 // Candle Open (scaled by 100)
+    google.protobuf.Int64Value high = 2;                 // Candle High (scaled by 100)
+    google.protobuf.Int64Value low = 3;                  // Candle Low (scaled by 100)
+    google.protobuf.Int64Value close = 4;                // Candle Close (scaled by 100)
+    google.protobuf.UInt32Value volume = 5;              // Candle Volume
+    google.protobuf.UInt32Value epoch = 6;               // Candle Epoch timestamp
+}
+
+// Symbol details
+message SymDetail {
+    string ticksize = 1;                                 // Tick size
+}
+
+// Message type enum
+enum MessageType {
+    ping = 0;
+    quote = 1;
+    extended_quote = 2;
+    daily_quote = 3;
+    market_level = 4;
+    ohlcv = 5;
+    depth = 6;
+    all = 7;
+    response = 8;
+}
+
+// Market feed for a single symbol
+message MarketFeed {
+    Quote quote = 1;                                     // Basic quote data
+    ExtendedQuote eq = 2;                                // Extended quote data
+    DailyQuote dq = 3;                                   // Daily OHLC
+    OHLCV ohlcv = 4;                                     // OHLCV candle
+    Depth depth = 5;                                     // Market depth
+    google.protobuf.UInt64Value feed_time = 6;           // Feed timestamp
+    google.protobuf.UInt64Value send_time = 7;           // Send timestamp
+    string token = 8;                                    // FyToken
+    uint64 sequence_no = 9;                              // Sequence number
+    bool snapshot = 10;                                  // Is snapshot
+    string ticker = 11;                                  // Symbol/ticker
+    SymDetail symdetail = 12;                            // Symbol details
+}
+
+// Top-level socket message
+message SocketMessage {
+    MessageType type = 1;                                // Message type
+    map<string, MarketFeed> feeds = 2;                   // Map of symbol -> feed data
+    bool snapshot = 3;                                   // Is snapshot
+    string msg = 4;                                      // Response message
+    bool error = 5;                                      // Is error
+}
