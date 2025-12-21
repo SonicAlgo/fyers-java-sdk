@@ -1,12 +1,14 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.*
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Places a single order via API. */
+@JvmSynthetic
 internal fun executePlaceOrder(apiClient: ApiClient, params: PlaceOrderParams): String {
     validatePlaceOrderParams(params)
     val response: IdResponse = apiClient.post(
@@ -35,6 +37,7 @@ internal fun executePlaceOrder(apiClient: ApiClient, params: PlaceOrderParams): 
  * @property orderTag Optional tag to assign to the order. Alphanumeric, max 30 chars
  * @property isSliceOrder When true, large orders are split into smaller orders if quantity exceeds freeze quantity. Default: false
  */
+@GenerateBuilder
 data class PlaceOrderParams(
     @JsonProperty("symbol")
     val symbol: String,

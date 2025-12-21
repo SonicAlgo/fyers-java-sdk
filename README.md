@@ -10,12 +10,12 @@ Unofficial Kotlin/Java SDK for the [Fyers](https://fyers.in) trading platform. S
 
 **Gradle (Kotlin DSL)**
 ```kotlin
-implementation("io.github.sonicalgo:fyers-java-sdk:1.0.0")
+implementation("io.github.sonicalgo:fyers-java-sdk:1.1.0")
 ```
 
 **Gradle (Groovy)**
 ```groovy
-implementation 'io.github.sonicalgo:fyers-java-sdk:1.0.0'
+implementation 'io.github.sonicalgo:fyers-java-sdk:1.1.0'
 ```
 
 **Maven**
@@ -23,7 +23,7 @@ implementation 'io.github.sonicalgo:fyers-java-sdk:1.0.0'
 <dependency>
     <groupId>io.github.sonicalgo</groupId>
     <artifactId>fyers-java-sdk</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 ```
 
@@ -49,15 +49,15 @@ fun main() {
     val profile = fyers.getProfile()
     println("Hello, ${profile.name}!")
 
-    // Place an order
-    val orderId = fyers.placeOrder(PlaceOrderParams(
-        symbol = NSE.equity("SBIN"),  // Java: Symbol.equity(Exchange.NSE, "SBIN")
-        qty = 1,
-        type = OrderType.MARKET,
-        side = OrderSide.BUY,
-        productType = ProductType.INTRADAY,
+    // Place an order using Kotlin DSL
+    val orderId = fyers.placeOrder(PlaceOrderParams {
+        symbol = NSE.equity("SBIN")
+        qty = 1
+        type = OrderType.MARKET
+        side = OrderSide.BUY
+        productType = ProductType.INTRADAY
         validity = OrderValidity.DAY
-    ))
+    })
     println("Order placed: $orderId")
 
     // Get market quotes
@@ -93,23 +93,15 @@ public class Main {
             var profile = fyers.getProfile();
             System.out.println("Hello, " + profile.getName() + "!");
 
-            // Place an order (using named parameters for clarity)
-            var orderId = fyers.placeOrder(new PlaceOrderParams(
-                Symbol.equity(Exchange.NSE, "SBIN"),  // symbol: "NSE:SBIN-EQ"
-                1,                       // qty
-                OrderType.MARKET,        // type
-                OrderSide.BUY,           // side
-                ProductType.INTRADAY,    // productType
-                0.0,                     // limitPrice (default)
-                0.0,                     // stopPrice (default)
-                0,                       // disclosedQty (default)
-                OrderValidity.DAY,       // validity
-                false,                   // offlineOrder (default)
-                0.0,                     // stopLoss (default)
-                0.0,                     // takeProfit (default)
-                null,                    // orderTag (optional)
-                false                    // isSliceOrder (default)
-            ));
+            // Place an order using Builder pattern
+            var orderId = fyers.placeOrder(new PlaceOrderParamsBuilder()
+                .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+                .qty(1)
+                .type(OrderType.MARKET)
+                .side(OrderSide.BUY)
+                .productType(ProductType.INTRADAY)
+                .validity(OrderValidity.DAY)
+                .build());
             System.out.println("Order placed: " + orderId);
         } finally {
             fyers.close();
@@ -243,61 +235,61 @@ Exchange.MCX  // 11 - Multi Commodity Exchange
 
 All methods are called directly on the `Fyers` instance:
 
-| Category | Method | Description |
-|----------|--------|-------------|
-| **Auth** | `getAuthorizationUrl()` | Get OAuth URL |
-| | `validateAuthCode()` | Exchange code for token |
-| | `validateRefreshToken()` | Refresh access token |
-| | `logout()` | Invalidate session |
-| | `login()` | Auto login with TOTP |
-| **User** | `getProfile()` | Get user profile |
-| | `getFunds()` | Get fund/margin info |
-| **Orders** | `placeOrder()` | Place single order |
-| | `placeMultiOrder()` | Place multiple orders |
-| | `placeMultiLegOrder()` | Place multi-leg order |
-| | `modifyOrder()` | Modify order |
-| | `modifyMultiOrder()` | Modify multiple orders |
-| | `cancelOrder()` | Cancel order |
-| | `cancelMultiOrder()` | Cancel multiple orders |
-| | `getOrders()` | Get order book |
-| | `getOrderById()` | Get specific order |
-| | `getOrdersByTag()` | Get orders by tag |
-| | `getTrades()` | Get trade book |
-| | `getTradesByTag()` | Get trades by tag |
-| **Positions** | `getPositions()` | Get positions |
-| | `exitPositionById()` | Exit position by ID |
-| | `exitPositionsByIds()` | Exit multiple positions |
-| | `exitAllPositions()` | Exit all positions |
-| | `exitPositionsByFilter()` | Exit by filter |
-| | `convertPosition()` | Convert position |
-| | `cancelPendingOrders()` | Cancel pending orders |
-| **Portfolio** | `getHoldings()` | Get holdings |
-| **Data** | `getHistory()` | Get historical data |
-| | `getQuotes()` | Get quotes |
-| | `getMarketDepth()` | Get market depth |
-| | `getOptionChain()` | Get option chain |
-| | `getMarketStatus()` | Get market status |
-| | `getSymbolMaster()` | Get symbol master |
-| **Margin** | `getSpanMargin()` | Calculate SPAN margin |
-| | `getMultiOrderMargin()` | Calculate multi-order margin |
-| **GTT** | `placeGttOrder()` | Place GTT order |
-| | `modifyGttOrder()` | Modify GTT order |
-| | `cancelGttOrder()` | Cancel GTT order |
-| | `getGttOrders()` | Get GTT orders |
-| **eDIS** | `generateTpin()` | Generate TPIN |
-| | `getEdisDetails()` | Get eDIS details |
-| | `initiateEdis()` | Initiate eDIS |
-| | `inquireEdis()` | Inquire eDIS status |
+| Method | Description |
+|--------|-------------|
+| `getAuthorizationUrl()` | Get OAuth URL |
+| `validateAuthCode()` | Exchange code for token |
+| `validateRefreshToken()` | Refresh access token |
+| `logout()` | Invalidate session |
+| `login()` | Auto login with TOTP |
+| `getProfile()` | Get user profile |
+| `getFunds()` | Get fund/margin info |
+| `placeOrder()` | Place single order |
+| `placeMultiOrder()` | Place multiple orders |
+| `placeMultiLegOrder()` | Place multi-leg order |
+| `modifyOrder()` | Modify order |
+| `modifyMultiOrder()` | Modify multiple orders |
+| `cancelOrder()` | Cancel order |
+| `cancelMultiOrder()` | Cancel multiple orders |
+| `getOrders()` | Get order book |
+| `getOrderById()` | Get specific order |
+| `getOrdersByTag()` | Get orders by tag |
+| `getTrades()` | Get trade book |
+| `getTradesByTag()` | Get trades by tag |
+| `getPositions()` | Get positions |
+| `exitPositionById()` | Exit position by ID |
+| `exitPositionsByIds()` | Exit multiple positions |
+| `exitAllPositions()` | Exit all positions |
+| `exitPositionsByFilter()` | Exit by filter |
+| `convertPosition()` | Convert position |
+| `cancelPendingOrders()` | Cancel pending orders |
+| `getHoldings()` | Get holdings |
+| `getHistory()` | Get historical data |
+| `getQuotes()` | Get quotes |
+| `getMarketDepth()` | Get market depth |
+| `getOptionChain()` | Get option chain |
+| `getMarketStatus()` | Get market status |
+| `getSymbolMaster()` | Get symbol master |
+| `getSpanMargin()` | Calculate SPAN margin |
+| `getMultiOrderMargin()` | Calculate multi-order margin |
+| `placeGttOrder()` | Place GTT order |
+| `modifyGttOrder()` | Modify GTT order |
+| `cancelGttOrder()` | Cancel GTT order |
+| `getGttOrders()` | Get GTT orders |
+| `generateTpin()` | Generate TPIN |
+| `getEdisDetails()` | Get eDIS details |
+| `initiateEdis()` | Initiate eDIS |
+| `inquireEdis()` | Inquire eDIS status |
 
 ## Configuration
 
 ### SDK Configuration
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `appId` | - | Your Fyers app ID (required) |
-| `accessToken` | - | Access token from authentication |
-| `loggingEnabled` | `false` | Enable HTTP request/response logging (logs URL, method, headers, body) |
+| Option | Default | Description                                                                    |
+|--------|---------|--------------------------------------------------------------------------------|
+| `appId` | - | Your Fyers app ID (required)                                                   |
+| `accessToken` | - | Access token from authentication (can set later)                               |
+| `loggingEnabled` | `false` | Enable HTTP request/response logging (logs URL, method, headers, body)         |
 | `rateLimitRetries` | `0` | Number of retries on rate limit (HTTP 429). Range: 0-5. Uses exponential backoff. |
 
 ```kotlin
@@ -339,17 +331,17 @@ val fyers = Fyers.builder()
     .build()
 
 // Step 1: Generate authorization URL
-val authUrl = fyers.getAuthorizationUrl(GetAuthUrlParams(
+val authUrl = fyers.getAuthorizationUrl(
     redirectUri = "https://your-app.com/callback",
     state = "random-state"
-))
+)
 // Redirect user to authUrl
 
 // Step 2: Exchange auth code for access token
-val tokenData = fyers.validateAuthCode(ValidateAuthCodeParams(
+val tokenData = fyers.validateAuthCode(
     appSecret = "your-app-secret",
     code = "auth-code-from-callback"
-))
+)
 
 // Step 3: Configure SDK with access token
 fyers.setAccessToken(tokenData.accessToken!!)
@@ -357,30 +349,42 @@ fyers.setAccessToken(tokenData.accessToken!!)
 
 ### Automatic Login (TOTP)
 
+**Kotlin:**
 ```kotlin
 val fyers = Fyers.builder()
     .appId("your-app-id")
     .build()
 
-val tokenData = fyers.login(LoginParams(
+val tokenData = fyers.login(
     clientId = "FY12345",
     totpSecret = "your-totp-secret",
     pin = "1234",
     appSecret = "your-app-secret",
     redirectUri = "https://your-app.com/callback"
-))
+)
 // Access token is automatically configured - ready to use!
 val profile = fyers.getProfile()
+```
+
+**Java:**
+```java
+TokenData tokenData = fyers.login(
+    "FY12345",
+    "your-totp-secret",
+    "1234",
+    "your-app-secret",
+    "https://your-app.com/callback"
+);
 ```
 
 ### Refresh Token
 
 ```kotlin
-val newAccessToken = fyers.validateRefreshToken(ValidateRefreshTokenParams(
+val newAccessToken = fyers.validateRefreshToken(
     appSecret = "your-app-secret",
     refreshToken = "your-refresh-token",
     pin = "1234"
-))
+)
 fyers.setAccessToken(newAccessToken)
 ```
 
@@ -414,27 +418,58 @@ funds.forEach { fund ->
 
 #### Place Order
 
+**Kotlin:**
 ```kotlin
-val orderId = fyers.placeOrder(PlaceOrderParams(
-    symbol = NSE.equity("SBIN"),  // Java: Symbol.equity(Exchange.NSE, "SBIN")
-    qty = 10,
-    type = OrderType.LIMIT,
-    side = OrderSide.BUY,
-    productType = ProductType.INTRADAY,
-    validity = OrderValidity.DAY,
+val params = PlaceOrderParams {
+    symbol = NSE.equity("SBIN")
+    qty = 10
+    type = OrderType.LIMIT
+    side = OrderSide.BUY
+    productType = ProductType.INTRADAY
+    validity = OrderValidity.DAY
     limitPrice = 650.0
-))
+}
+val orderId = fyers.placeOrder(params)
+```
+
+**Java:**
+```java
+PlaceOrderParams params = new PlaceOrderParamsBuilder()
+    .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+    .qty(10)
+    .type(OrderType.LIMIT)
+    .side(OrderSide.BUY)
+    .productType(ProductType.INTRADAY)
+    .validity(OrderValidity.DAY)
+    .limitPrice(650.0)
+    .build();
+
+String orderId = fyers.placeOrder(params);
 ```
 
 #### Modify Order
 
+**Kotlin:**
 ```kotlin
-fyers.modifyOrder(ModifyOrderParams(
-    id = orderId,
-    qty = 15,
-    type = OrderType.LIMIT,
+val params = ModifyOrderParams {
+    id = orderId
+    qty = 15
+    type = OrderType.LIMIT
     limitPrice = 655.0
-))
+}
+fyers.modifyOrder(params)
+```
+
+**Java:**
+```java
+ModifyOrderParams params = new ModifyOrderParamsBuilder()
+    .id(orderId)
+    .qty(15)
+    .type(OrderType.LIMIT)
+    .limitPrice(655.0)
+    .build();
+
+fyers.modifyOrder(params);
 ```
 
 #### Cancel Order
@@ -446,12 +481,12 @@ fyers.cancelOrder(orderId)
 #### Multi/Basket Orders
 
 ```kotlin
-// Place multiple orders (max 10)
+// Place multiple orders (max 10) using DSL
 val results = fyers.placeMultiOrder(listOf(
-    PlaceOrderParams(symbol = NSE.equity("SBIN"), qty = 10, type = OrderType.MARKET,
-        side = OrderSide.BUY, productType = ProductType.INTRADAY, validity = OrderValidity.DAY),
-    PlaceOrderParams(symbol = NSE.equity("HDFCBANK"), qty = 5, type = OrderType.MARKET,
-        side = OrderSide.BUY, productType = ProductType.INTRADAY, validity = OrderValidity.DAY)
+    PlaceOrderParams { symbol = NSE.equity("SBIN"); qty = 10; type = OrderType.MARKET
+        side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY },
+    PlaceOrderParams { symbol = NSE.equity("HDFCBANK"); qty = 5; type = OrderType.MARKET
+        side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY }
 ))
 results.forEach { result ->
     if (result.isSuccess) println("Order placed: ${result.body?.id}")
@@ -460,8 +495,8 @@ results.forEach { result ->
 
 // Modify multiple orders
 val modifyResults = fyers.modifyMultiOrder(listOf(
-    ModifyOrderParams(id = "order1", type = OrderType.LIMIT, limitPrice = 100.0),
-    ModifyOrderParams(id = "order2", type = OrderType.LIMIT, limitPrice = 200.0)
+    ModifyOrderParams { id = "order1"; type = OrderType.LIMIT; limitPrice = 100.0 },
+    ModifyOrderParams { id = "order2"; type = OrderType.LIMIT; limitPrice = 200.0 }
 ))
 
 // Cancel multiple orders
@@ -470,29 +505,49 @@ val cancelResults = fyers.cancelMultiOrder(listOf("order1", "order2"))
 
 #### Multi-Leg Order (Spreads)
 
+**Kotlin:**
 ```kotlin
-// Place a 2-leg spread order (e.g., option spread)
-val orderId = fyers.placeMultiLegOrder(PlaceMultiLegOrderParams(
-    productType = ProductType.INTRADAY,
-    orderType = MultiLegOrderType.TWO_LEG,
-    validity = OrderValidity.IOC,
-    legs = MultiLegOrderLegs(
-        leg1 = MultiLegOrderLeg(
-            symbol = NSE.option("NIFTY25JAN2322500CE"),
-            qty = 50,
-            side = OrderSide.BUY,
-            type = OrderType.LIMIT,
+val params = PlaceMultiLegOrderParams {
+    productType = ProductType.INTRADAY
+    orderType = MultiLegOrderType.TWO_LEG
+    validity = OrderValidity.IOC
+    legs = MultiLegOrderLegs {
+        leg1 = MultiLegOrderLeg {
+            symbol = NSE.option("NIFTY25JAN2322500CE")
+            qty = 50
+            side = OrderSide.BUY
+            type = OrderType.LIMIT
             limitPrice = 100.0
-        ),
-        leg2 = MultiLegOrderLeg(
-            symbol = NSE.option("NIFTY25JAN2322600CE"),
-            qty = 50,
-            side = OrderSide.SELL,
-            type = OrderType.LIMIT,
+        }
+        leg2 = MultiLegOrderLeg {
+            symbol = NSE.option("NIFTY25JAN2322600CE")
+            qty = 50
+            side = OrderSide.SELL
+            type = OrderType.LIMIT
             limitPrice = 80.0
-        )
-    )
-))
+        }
+    }
+}
+val orderId = fyers.placeMultiLegOrder(params)
+```
+
+**Java:**
+```java
+PlaceMultiLegOrderParams params = new PlaceMultiLegOrderParamsBuilder()
+    .productType(ProductType.INTRADAY)
+    .orderType(MultiLegOrderType.TWO_LEG)
+    .validity(OrderValidity.IOC)
+    .legs(new MultiLegOrderLegsBuilder()
+        .leg1(new MultiLegOrderLegBuilder()
+            .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322500CE"))
+            .qty(50).side(OrderSide.BUY).type(OrderType.LIMIT).limitPrice(100.0).build())
+        .leg2(new MultiLegOrderLegBuilder()
+            .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322600CE"))
+            .qty(50).side(OrderSide.SELL).type(OrderType.LIMIT).limitPrice(80.0).build())
+        .build())
+    .build();
+
+String orderId = fyers.placeMultiLegOrder(params);
 ```
 
 #### Query Orders
@@ -522,33 +577,58 @@ val taggedTrades = fyers.getTradesByTag("my-strategy")
 
 ### GTT Orders
 
+**Kotlin:**
 ```kotlin
 // Place GTT order
-val gttId = fyers.placeGttOrder(PlaceGttOrderParams(
-    symbol = NSE.equity("SBIN"),
-    side = OrderSide.BUY,
-    productType = ProductType.CNC,
-    orderInfo = GttOrderInfo(
-        leg1 = GttOrderLeg(price = 605.0, triggerPrice = 600.0, qty = 10)
-    )
-))
+val placeParams = PlaceGttOrderParams {
+    symbol = NSE.equity("SBIN")
+    side = OrderSide.BUY
+    productType = ProductType.CNC
+    orderInfo = GttOrderInfo {
+        leg1 = GttOrderLeg { price = 605.0; triggerPrice = 600.0; qty = 10 }
+    }
+}
+val gttId = fyers.placeGttOrder(placeParams)
 
 // Get GTT orders
 val gttOrders = fyers.getGttOrders()
 
 // Modify GTT order
-fyers.modifyGttOrder(ModifyGttOrderParams(
-    id = gttId,
-    side = OrderSide.BUY,
-    symbol = NSE.equity("SBIN"),
-    productType = ProductType.CNC,
-    orderInfo = GttOrderInfo(
-        leg1 = GttOrderLeg(price = 610.0, triggerPrice = 605.0, qty = 15)
-    )
-))
+val modifyParams = ModifyGttOrderParams {
+    id = gttId
+    orderInfo = GttOrderInfo {
+        leg1 = GttOrderLeg { price = 610.0; triggerPrice = 605.0; qty = 15 }
+    }
+}
+fyers.modifyGttOrder(modifyParams)
 
 // Cancel GTT order
 fyers.cancelGttOrder(gttId)
+```
+
+**Java:**
+```java
+// Place GTT order
+PlaceGttOrderParams placeParams = new PlaceGttOrderParamsBuilder()
+    .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+    .side(OrderSide.BUY)
+    .productType(ProductType.CNC)
+    .orderInfo(new GttOrderInfoBuilder()
+        .leg1(new GttOrderLegBuilder().price(605.0).triggerPrice(600.0).qty(10).build())
+        .build())
+    .build();
+
+String gttId = fyers.placeGttOrder(placeParams);
+
+// Modify GTT order
+ModifyGttOrderParams modifyParams = new ModifyGttOrderParamsBuilder()
+    .id(gttId)
+    .orderInfo(new GttOrderInfoBuilder()
+        .leg1(new GttOrderLegBuilder().price(610.0).triggerPrice(605.0).qty(15).build())
+        .build())
+    .build();
+
+fyers.modifyGttOrder(modifyParams);
 ```
 
 ### Portfolio
@@ -571,28 +651,25 @@ fyers.exitPositionsByIds(listOf("NSE:SBIN-EQ-INTRADAY", "NSE:HDFCBANK-EQ-INTRADA
 // Exit all positions
 fyers.exitAllPositions()
 
-// Cancel all pending orders by filter
-fyers.cancelPendingOrders(CancelPendingOrdersParams(
-    segment = Segment.EQUITY,
-    productType = ProductType.INTRADAY,
-    side = PositionSide.LONG
-))
+// Cancel all pending orders (optional: pass position ID to cancel for specific position)
+fyers.cancelPendingOrders()
 
-// Exit positions by filter
-fyers.exitPositionsByFilter(ExitPositionByFilterParams(
-    segment = Segment.EQUITY,
-    side = PositionSide.LONG,
-    productType = ProductType.INTRADAY
-))
+// Exit positions by filter using DSL
+fyers.exitPositionsByFilter(ExitPositionByFilterParams {
+    segment = listOf(Segment.EQUITY)
+    side = listOf(PositionSide.LONG)
+    productType = listOf(ProductType.INTRADAY)
+})
 
-// Convert position
-fyers.convertPosition(ConvertPositionParams(
-    symbol = NSE.equity("SBIN"),
-    positionSide = PositionSide.LONG,
-    convertQty = 10,
-    convertFrom = ProductType.INTRADAY,
+// Convert position using DSL
+fyers.convertPosition(ConvertPositionParams {
+    symbol = NSE.equity("SBIN")
+    positionSide = PositionSide.LONG
+    convertQty = 10
+    convertFrom = ProductType.INTRADAY
     convertTo = ProductType.CNC
-))
+    overnight = 0
+})
 ```
 
 #### Holdings
@@ -619,35 +696,50 @@ quotes.forEach { quote ->
 #### Market Depth
 
 ```kotlin
-val depthMap = fyers.getMarketDepth(MarketDepthParams(
+val depthMap = fyers.getMarketDepth(
     symbol = NSE.equity("SBIN"),
-    ohlcvFlag = 1
-))
+    includeOhlcv = true
+)
 ```
 
 ### Historical Data
 
+**Kotlin:**
 ```kotlin
-val candles = fyers.getHistory(HistoryParams(
-    symbol = NSE.equity("SBIN"),
-    resolution = Resolution.DAY,
-    rangeFrom = "2025-01-01",
-    rangeTo = "2025-12-31",
+val params = HistoryParams {
+    symbol = NSE.equity("SBIN")
+    resolution = Resolution.DAY
+    rangeFrom = "2025-01-01"
+    rangeTo = "2025-12-31"
     dateFormat = DateFormat.FORMATTED
-))
+}
+val candles = fyers.getHistory(params)
 // Returns List<Candle> with timestamp, open, high, low, close, volume, openInterest
 candles.forEach { candle ->
     println("${candle.timestamp}: O=${candle.open} H=${candle.high} L=${candle.low} C=${candle.close} V=${candle.volume}")
 }
 ```
 
+**Java:**
+```java
+HistoryParams params = new HistoryParamsBuilder()
+    .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+    .resolution(Resolution.DAY)
+    .rangeFrom("2025-01-01")
+    .rangeTo("2025-12-31")
+    .dateFormat(DateFormat.FORMATTED)
+    .build();
+
+List<Candle> candles = fyers.getHistory(params);
+```
+
 ### Option Chain
 
 ```kotlin
-val optionChainData = fyers.getOptionChain(OptionChainParams(
+val optionChainData = fyers.getOptionChain(
     symbol = NSE.index("NIFTY50"),
     strikeCount = 10
-))
+)
 // Returns flat list of options - filter by optionType: "" (underlying), "CE" (call), "PE" (put)
 optionChainData.optionsChain?.forEach { item ->
     when (item.optionType) {
@@ -670,34 +762,53 @@ symbols.forEach { (symbol, info) ->
 
 ### Margin
 
+**Kotlin:**
 ```kotlin
 // SPAN margin calculation
-val marginData = fyers.getSpanMargin(listOf(
-    SpanMarginItem(
-        symbol = NSE.option("NIFTY25JAN2322500CE"),
-        qty = 50,
-        side = OrderSide.BUY,
-        type = OrderType.MARKET,
-        productType = ProductType.INTRADAY
-    )
-))
+val spanItem = SpanMarginItem {
+    symbol = NSE.option("NIFTY25JAN2322500CE")
+    qty = 50
+    side = OrderSide.BUY
+    type = OrderType.MARKET
+    productType = ProductType.INTRADAY
+}
+val marginData = fyers.getSpanMargin(listOf(spanItem))
 println("Total margin required: ${marginData.totalMargin}")
 
 // Multi-order margin calculation
-val multiMargin = fyers.getMultiOrderMargin(listOf(
-    MultiOrderMarginItem(
-        symbol = NSE.equity("SBIN"),
-        qty = 100,
-        side = OrderSide.BUY,
-        type = OrderType.MARKET,
-        productType = ProductType.CNC
-    )
-))
+val marginItem = MultiOrderMarginItem {
+    symbol = NSE.equity("SBIN")
+    qty = 100
+    side = OrderSide.BUY
+    type = OrderType.MARKET
+    productType = ProductType.CNC
+}
+val multiMargin = fyers.getMultiOrderMargin(listOf(marginItem))
 println("New order margin: ${multiMargin.newOrderMargin}")
+```
+
+**Java:**
+```java
+// SPAN margin calculation
+SpanMarginItem spanItem = new SpanMarginItemBuilder()
+    .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322500CE"))
+    .qty(50).side(OrderSide.BUY).type(OrderType.MARKET).productType(ProductType.INTRADAY)
+    .build();
+
+SpanMarginData marginData = fyers.getSpanMargin(List.of(spanItem));
+
+// Multi-order margin calculation
+MultiOrderMarginItem marginItem = new MultiOrderMarginItemBuilder()
+    .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+    .qty(100).side(OrderSide.BUY).type(OrderType.MARKET).productType(ProductType.CNC)
+    .build();
+
+MultiOrderMarginData multiMargin = fyers.getMultiOrderMargin(List.of(marginItem));
 ```
 
 ### EDIS
 
+**Kotlin:**
 ```kotlin
 // Generate TPIN
 fyers.generateTpin()
@@ -706,12 +817,21 @@ fyers.generateTpin()
 val details = fyers.getEdisDetails()
 
 // Initiate EDIS transaction
-val cdslForm = fyers.initiateEdis(listOf(
-    EdisRecord(isinCode = "INE062A01020", qty = "10", symbol = "NSE:SAIL-EQ")
-))
+val record = EdisRecord { isinCode = "INE062A01020"; qty = "10"; symbol = "NSE:SAIL-EQ" }
+val cdslForm = fyers.initiateEdis(listOf(record))
 
 // Inquire EDIS status
 val inquiry = fyers.inquireEdis("txn-12345")
+```
+
+**Java:**
+```java
+// Initiate EDIS transaction
+EdisRecord record = new EdisRecordBuilder()
+    .isinCode("INE062A01020").qty("10").symbol("NSE:SAIL-EQ")
+    .build();
+
+String cdslForm = fyers.initiateEdis(List.of(record));
 ```
 
 ---

@@ -9,6 +9,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches holdings from API. */
+@JvmSynthetic
 internal fun executeGetHoldings(apiClient: ApiClient): HoldingsData {
     val response: HoldingsWrapperResponse<HoldingItem, HoldingsOverall> = apiClient.get(
         endpoint = "/holdings",

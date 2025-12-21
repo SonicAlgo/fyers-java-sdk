@@ -6,6 +6,7 @@ import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Fetches a specific order by ID from API. */
+@JvmSynthetic
 internal fun executeGetOrderById(apiClient: ApiClient, orderId: String): OrderItem? {
     Validators.validateOrderId(orderId, "orderId")
     val response: OrderBookResponse<OrderItem> = apiClient.get(

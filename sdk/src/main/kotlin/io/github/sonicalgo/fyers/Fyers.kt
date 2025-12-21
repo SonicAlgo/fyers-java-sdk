@@ -41,16 +41,14 @@ import java.util.concurrent.CopyOnWriteArrayList
  *     .build()
  *
  * // Step 1: Get authorization URL
- * val authUrl = fyers.getAuthorizationUrl(GetAuthUrlParams(
- *     redirectUri = "https://yourapp.com/callback"
- * ))
+ * val authUrl = fyers.getAuthorizationUrl(redirectUri = "https://yourapp.com/callback")
  * // Redirect user to authUrl
  *
  * // Step 2: Exchange code for token (in callback handler)
- * val tokenData = fyers.validateAuthCode(ValidateAuthCodeParams(
+ * val tokenData = fyers.validateAuthCode(
  *     appSecret = "your-app-secret",
  *     code = "authorization-code"
- * ))
+ * )
  *
  * // Step 3: Set the access token
  * fyers.setAccessToken(tokenData.accessToken!!)
@@ -59,14 +57,15 @@ import java.util.concurrent.CopyOnWriteArrayList
  * ## Placing Orders
  *
  * ```kotlin
- * val orderId = fyers.placeOrder(PlaceOrderParams(
- *     symbol = "NSE:SBIN-EQ",
- *     qty = 1,
- *     type = OrderType.MARKET,
- *     side = OrderSide.BUY,
- *     productType = ProductType.INTRADAY,
+ * val params = PlaceOrderParams {
+ *     symbol = "NSE:SBIN-EQ"
+ *     qty = 1
+ *     type = OrderType.MARKET
+ *     side = OrderSide.BUY
+ *     productType = ProductType.INTRADAY
  *     validity = OrderValidity.DAY
- * ))
+ * }
+ * val orderId = fyers.placeOrder(params)
  * println("Order ID: $orderId")
  * ```
  *
@@ -165,60 +164,71 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * Example:
      * ```kotlin
-     * val authUrl = fyers.getAuthorizationUrl(GetAuthUrlParams(
+     * val authUrl = fyers.getAuthorizationUrl(
      *     redirectUri = "https://yourapp.com/callback",
      *     state = "random-state-for-csrf-protection"
-     * ))
+     * )
      * // Redirect user to authUrl
      * ```
      *
-     * @param params Authorization URL parameters
+     * @param redirectUri The callback URL where user will be redirected after authorization
+     * @param state Optional state parameter for CSRF protection
+     * @param responseType Response type (default: "code")
+     * @param scope OAuth scope (default: "openid")
      * @return The authorization URL to redirect the user to
      * @see <a href="https://myapi.fyers.in/docsv3#tag/Authorization-v3">API Docs</a>
      */
-    fun getAuthorizationUrl(params: GetAuthUrlParams): String =
-        executeGetAuthorizationUrl(config, params)
+    @JvmOverloads
+    fun getAuthorizationUrl(
+        redirectUri: String,
+        state: String? = null,
+        responseType: String = "code",
+        scope: String = "openid"
+    ): String = executeGetAuthorizationUrl(config, redirectUri, state, responseType, scope)
 
     /**
      * Exchanges an authorization code for access token.
      *
      * Example:
      * ```kotlin
-     * val tokenData = fyers.validateAuthCode(ValidateAuthCodeParams(
+     * val tokenData = fyers.validateAuthCode(
      *     appSecret = "your-app-secret",
      *     code = "authorization-code"
-     * ))
+     * )
      * fyers.setAccessToken(tokenData.accessToken!!)
      * ```
      *
-     * @param params Validation parameters containing appSecret and code
+     * @param appSecret The application secret (from Fyers dashboard)
+     * @param code The authorization code received from the callback
      * @return [TokenData] containing access token and refresh token
      * @throws FyersApiException if API call fails or invalid code
      * @see <a href="https://myapi.fyers.in/docsv3#tag/Authorization-v3/paths/~1api~1v3~1validate-authcode/post">API Docs</a>
      */
-    fun validateAuthCode(params: ValidateAuthCodeParams): TokenData =
-        executeValidateAuthCode(apiClient, config, params)
+    fun validateAuthCode(appSecret: String, code: String): TokenData =
+        executeValidateAuthCode(apiClient, config, appSecret, code)
 
     /**
      * Refreshes access token using refresh token.
      *
      * Example:
      * ```kotlin
-     * val newAccessToken = fyers.validateRefreshToken(ValidateRefreshTokenParams(
+     * val newAccessToken = fyers.validateRefreshToken(
      *     appSecret = "your-app-secret",
      *     refreshToken = "your-refresh-token",
      *     pin = "1234"
-     * ))
+     * )
      * fyers.setAccessToken(newAccessToken)
      * ```
      *
-     * @param params Refresh parameters containing appSecret, refreshToken, and pin
+     * @param appSecret The application secret (from Fyers dashboard)
+     * @param refreshToken The refresh token previously obtained from validateAuthCode
+     * @param pin The user's 4-digit PIN
      * @return New access token string
      * @throws FyersApiException if API call fails or invalid token
      * @see <a href="https://myapi.fyers.in/docsv3#tag/Authorization-v3/paths/~1api~1v3~1validate-refresh-token/post">API Docs</a>
      */
-    fun validateRefreshToken(params: ValidateRefreshTokenParams): String =
-        executeValidateRefreshToken(apiClient, config, params)
+    fun validateRefreshToken(appSecret: String, refreshToken: String, pin: String): String =
+        executeValidateRefreshToken(apiClient, config, appSecret, refreshToken, pin)
 
     /**
      * Logs out the user and invalidates the current session.
@@ -239,25 +249,45 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * This method chains the complete authentication flow and auto-configures
      * the access token upon success.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val tokenData = fyers.login(LoginParams(
+     * val tokenData = fyers.login(
      *     clientId = "FY12345",
      *     totpSecret = "your-totp-secret",
      *     pin = "1234",
      *     appSecret = "your-app-secret",
      *     redirectUri = "https://yourapp.com/callback"
-     * ))
+     * )
      * // Access token is auto-configured - ready to use!
      * val profile = fyers.getProfile()
      * ```
      *
-     * @param params Login parameters
+     * **Java:**
+     * ```java
+     * TokenData tokenData = fyers.login(
+     *     "FY12345",
+     *     "your-totp-secret",
+     *     "1234",
+     *     "your-app-secret",
+     *     "https://yourapp.com/callback"
+     * );
+     * ```
+     *
+     * @param clientId The Fyers client ID (e.g., "FY12345")
+     * @param totpSecret The Base32 encoded TOTP secret from authenticator setup
+     * @param pin The PIN for Fyers account
+     * @param appSecret The application secret (from Fyers dashboard)
+     * @param redirectUri The callback URL configured in the app
      * @return [TokenData] containing access token and refresh token
      * @throws FyersApiException if login fails
      */
-    fun login(params: LoginParams): TokenData =
-        executeLogin(apiClient, config, params)
+    fun login(
+        clientId: String,
+        totpSecret: String,
+        pin: String,
+        appSecret: String,
+        redirectUri: String
+    ): TokenData = executeLogin(apiClient, config, clientId, totpSecret, pin, appSecret, redirectUri)
 
     // ==================== User ====================
 
@@ -299,17 +329,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Places a new order.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val orderId = fyers.placeOrder(PlaceOrderParams(
-     *     symbol = "NSE:SBIN-EQ",
-     *     qty = 1,
-     *     type = OrderType.MARKET,
-     *     side = OrderSide.BUY,
-     *     productType = ProductType.INTRADAY,
+     * val params = PlaceOrderParams {
+     *     symbol = "NSE:SBIN-EQ"
+     *     qty = 1
+     *     type = OrderType.MARKET
+     *     side = OrderSide.BUY
+     *     productType = ProductType.INTRADAY
      *     validity = OrderValidity.DAY
-     * ))
-     * println("Order placed: $orderId")
+     * }
+     * val orderId = fyers.placeOrder(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * PlaceOrderParams params = new PlaceOrderParamsBuilder()
+     *     .symbol("NSE:SBIN-EQ")
+     *     .qty(1)
+     *     .type(OrderType.MARKET)
+     *     .side(OrderSide.BUY)
+     *     .productType(ProductType.INTRADAY)
+     *     .validity(OrderValidity.DAY)
+     *     .build();
+     *
+     * String orderId = fyers.placeOrder(params);
      * ```
      *
      * @param params Order parameters
@@ -323,15 +367,23 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Places multiple orders in a single request.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val results = fyers.placeMultiOrder(listOf(
-     *     PlaceOrderParams(symbol = "NSE:SBIN-EQ", qty = 1, ...),
-     *     PlaceOrderParams(symbol = "NSE:RELIANCE-EQ", qty = 2, ...)
-     * ))
-     * results.forEach { result ->
-     *     println("${result.id}: ${result.statusDescription}")
-     * }
+     * val orders = listOf(
+     *     PlaceOrderParams { symbol = "NSE:SBIN-EQ"; qty = 1; type = OrderType.MARKET; side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY },
+     *     PlaceOrderParams { symbol = "NSE:RELIANCE-EQ"; qty = 2; type = OrderType.MARKET; side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY }
+     * )
+     * val results = fyers.placeMultiOrder(orders)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<PlaceOrderParams> orders = Arrays.asList(
+     *     new PlaceOrderParamsBuilder().symbol("NSE:SBIN-EQ").qty(1).type(OrderType.MARKET).side(OrderSide.BUY).productType(ProductType.INTRADAY).validity(OrderValidity.DAY).build(),
+     *     new PlaceOrderParamsBuilder().symbol("NSE:RELIANCE-EQ").qty(2).type(OrderType.MARKET).side(OrderSide.BUY).productType(ProductType.INTRADAY).validity(OrderValidity.DAY).build()
+     * );
+     *
+     * List<MultiOrderResult> results = fyers.placeMultiOrder(orders);
      * ```
      *
      * @param orders List of order parameters (max 10)
@@ -345,15 +397,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Places a multi-leg order (e.g., spread, straddle).
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val orderId = fyers.placeMultiLegOrder(PlaceMultiLegOrderParams(
-     *     productType = ProductType.INTRADAY,
-     *     legs = listOf(
-     *         MultiLegItem(symbol = "NSE:NIFTY24JUN22500CE", side = OrderSide.BUY, qty = 50),
-     *         MultiLegItem(symbol = "NSE:NIFTY24JUN22500PE", side = OrderSide.SELL, qty = 50)
-     *     )
-     * ))
+     * val params = PlaceMultiLegOrderParams {
+     *     productType = ProductType.INTRADAY
+     *     orderType = MultiLegOrderType.TWO_LEG
+     *     legs = MultiLegOrderLegs {
+     *         leg1 = MultiLegOrderLeg { symbol = "NSE:NIFTY24JUN22500CE"; side = OrderSide.BUY; qty = 50; type = OrderType.LIMIT; limitPrice = 100.0 }
+     *         leg2 = MultiLegOrderLeg { symbol = "NSE:NIFTY24JUN22500PE"; side = OrderSide.SELL; qty = 50; type = OrderType.LIMIT; limitPrice = 100.0 }
+     *     }
+     * }
+     * val orderId = fyers.placeMultiLegOrder(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * PlaceMultiLegOrderParams params = new PlaceMultiLegOrderParamsBuilder()
+     *     .productType(ProductType.INTRADAY)
+     *     .orderType(MultiLegOrderType.TWO_LEG)
+     *     .legs(new MultiLegOrderLegsBuilder()
+     *         .leg1(new MultiLegOrderLegBuilder().symbol("NSE:NIFTY24JUN22500CE").side(OrderSide.BUY).qty(50).type(OrderType.LIMIT).limitPrice(100.0).build())
+     *         .leg2(new MultiLegOrderLegBuilder().symbol("NSE:NIFTY24JUN22500PE").side(OrderSide.SELL).qty(50).type(OrderType.LIMIT).limitPrice(100.0).build())
+     *         .build())
+     *     .build();
+     *
+     * String orderId = fyers.placeMultiLegOrder(params);
      * ```
      *
      * @param params Multi-leg order parameters
@@ -367,14 +435,27 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Modifies an existing order.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val orderId = fyers.modifyOrder(ModifyOrderParams(
-     *     id = "order-123",
-     *     qty = 2,
-     *     type = OrderType.LIMIT,
+     * val params = ModifyOrderParams {
+     *     id = "order-123"
+     *     qty = 2
+     *     type = OrderType.LIMIT
      *     limitPrice = 500.0
-     * ))
+     * }
+     * val orderId = fyers.modifyOrder(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * ModifyOrderParams params = new ModifyOrderParamsBuilder()
+     *     .id("order-123")
+     *     .qty(2)
+     *     .type(OrderType.LIMIT)
+     *     .limitPrice(500.0)
+     *     .build();
+     *
+     * String orderId = fyers.modifyOrder(params);
      * ```
      *
      * @param params Modification parameters
@@ -388,19 +469,23 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Modifies multiple orders in a single request.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val results = fyers.modifyMultiOrder(listOf(
-     *     ModifyOrderParams(id = "order-123", qty = 15, type = OrderType.LIMIT, limitPrice = 655.0),
-     *     ModifyOrderParams(id = "order-456", qty = 20, type = OrderType.LIMIT, limitPrice = 700.0)
-     * ))
-     * results.forEach { result ->
-     *     if (result.isSuccess) {
-     *         println("Modified: ${result.body?.id}")
-     *     } else {
-     *         println("Failed: ${result.body?.message}")
-     *     }
-     * }
+     * val orders = listOf(
+     *     ModifyOrderParams { id = "order-123"; qty = 15; type = OrderType.LIMIT; limitPrice = 655.0 },
+     *     ModifyOrderParams { id = "order-456"; qty = 20; type = OrderType.LIMIT; limitPrice = 700.0 }
+     * )
+     * val results = fyers.modifyMultiOrder(orders)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<ModifyOrderParams> orders = Arrays.asList(
+     *     new ModifyOrderParamsBuilder().id("order-123").qty(15).type(OrderType.LIMIT).limitPrice(655.0).build(),
+     *     new ModifyOrderParamsBuilder().id("order-456").qty(20).type(OrderType.LIMIT).limitPrice(700.0).build()
+     * );
+     *
+     * List<MultiOrderResult> results = fyers.modifyMultiOrder(orders);
      * ```
      *
      * @param orders List of modification parameters (max 10)
@@ -497,15 +582,16 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Example:
      * ```kotlin
      * // Place order with tag
-     * fyers.placeOrder(PlaceOrderParams(
-     *     symbol = "NSE:SBIN-EQ",
-     *     qty = 1,
-     *     type = OrderType.MARKET,
-     *     side = OrderSide.BUY,
-     *     productType = ProductType.INTRADAY,
-     *     validity = OrderValidity.DAY,
+     * val params = PlaceOrderParams {
+     *     symbol = "NSE:SBIN-EQ"
+     *     qty = 1
+     *     type = OrderType.MARKET
+     *     side = OrderSide.BUY
+     *     productType = ProductType.INTRADAY
+     *     validity = OrderValidity.DAY
      *     orderTag = "my-strategy-1"
-     * ))
+     * }
+     * fyers.placeOrder(params)
      *
      * // Later, retrieve orders by tag
      * val orders = fyers.getOrdersByTag("my-strategy-1")
@@ -649,19 +735,25 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Closes all positions that match the specified segment, product type, and/or side.
      * Useful for closing all intraday positions at end of day or exiting specific segments.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * // Exit all intraday long positions in equity segment
-     * fyers.exitPositionsByFilter(ExitPositionByFilterParams(
-     *     segment = Segment.EQUITY,
-     *     productType = ProductType.INTRADAY,
-     *     side = PositionSide.LONG
-     * ))
+     * val params = ExitPositionByFilterParams {
+     *     segment = listOf(Segment.EQUITY)
+     *     productType = listOf(ProductType.INTRADAY)
+     *     side = listOf(PositionSide.LONG)
+     * }
+     * fyers.exitPositionsByFilter(params)
+     * ```
      *
-     * // Exit all F&O positions
-     * fyers.exitPositionsByFilter(ExitPositionByFilterParams(
-     *     segment = Segment.FNO
-     * ))
+     * **Java:**
+     * ```java
+     * ExitPositionByFilterParams params = new ExitPositionByFilterParamsBuilder()
+     *     .segment(List.of(Segment.EQUITY))
+     *     .productType(List.of(ProductType.INTRADAY))
+     *     .side(List.of(PositionSide.LONG))
+     *     .build();
+     *
+     * fyers.exitPositionsByFilter(params);
      * ```
      *
      * @param params Filter parameters (segment, productType, side)
@@ -678,25 +770,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * or CNC to MARGIN for leverage). Commonly used to convert intraday positions
      * to delivery before market close.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * // Convert intraday position to delivery (CNC)
-     * fyers.convertPosition(ConvertPositionParams(
-     *     symbol = "NSE:SBIN-EQ",
-     *     positionSide = PositionSide.LONG,
-     *     convertFrom = ProductType.INTRADAY,
-     *     convertTo = ProductType.CNC,
+     * val params = ConvertPositionParams {
+     *     symbol = "NSE:SBIN-EQ"
+     *     positionSide = PositionSide.LONG
+     *     convertFrom = ProductType.INTRADAY
+     *     convertTo = ProductType.CNC
      *     convertQty = 10
-     * ))
+     *     overnight = 0
+     * }
+     * fyers.convertPosition(params)
+     * ```
      *
-     * // Convert short position
-     * fyers.convertPosition(ConvertPositionParams(
-     *     symbol = "NSE:RELIANCE-EQ",
-     *     positionSide = PositionSide.SHORT,
-     *     convertFrom = ProductType.MARGIN,
-     *     convertTo = ProductType.INTRADAY,
-     *     convertQty = 5
-     * ))
+     * **Java:**
+     * ```java
+     * ConvertPositionParams params = new ConvertPositionParamsBuilder()
+     *     .symbol("NSE:SBIN-EQ")
+     *     .positionSide(PositionSide.LONG)
+     *     .convertFrom(ProductType.INTRADAY)
+     *     .convertTo(ProductType.CNC)
+     *     .convertQty(10)
+     *     .overnight(0)
+     *     .build();
+     *
+     * fyers.convertPosition(params);
      * ```
      *
      * @param params Conversion parameters (symbol, side, from/to product types, quantity)
@@ -707,32 +805,27 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
         executeConvertPosition(apiClient, params)
 
     /**
-     * Cancels all pending orders for positions matching filter criteria.
+     * Cancels pending orders linked to positions.
      *
-     * Useful for quickly canceling all pending orders in a specific segment
-     * or for a specific product type without fetching and canceling each order individually.
+     * Useful for quickly canceling pending orders linked to a specific position
+     * or all pending orders if no position ID is specified.
      *
      * Example:
      * ```kotlin
-     * // Cancel all pending equity intraday orders
-     * fyers.cancelPendingOrders(CancelPendingOrdersParams(
-     *     segment = Segment.EQUITY,
-     *     productType = ProductType.INTRADAY,
-     *     side = PositionSide.LONG
-     * ))
+     * // Cancel all pending orders
+     * fyers.cancelPendingOrders()
      *
-     * // Cancel all pending F&O orders
-     * fyers.cancelPendingOrders(CancelPendingOrdersParams(
-     *     segment = Segment.FNO
-     * ))
+     * // Cancel pending orders for a specific position
+     * fyers.cancelPendingOrders(positionId = "position-123")
      * ```
      *
-     * @param params Cancellation filter parameters (segment, productType, side)
+     * @param positionId Optional position ID to cancel specific position's pending orders
      * @throws FyersApiException if API call fails
-     * @see <a href="https://myapi.fyers.in/docsv3#tag/Orders/paths/~1api~1v3~1orders/delete">API Docs</a>
+     * @see <a href="https://myapi.fyers.in/docsv3#tag/Positions/paths/~1api~1v3~1positions/delete">API Docs</a>
      */
-    fun cancelPendingOrders(params: CancelPendingOrdersParams) =
-        executeCancelPendingOrders(apiClient, params)
+    @JvmOverloads
+    fun cancelPendingOrders(positionId: String? = null) =
+        executeCancelPendingOrders(apiClient, positionId)
 
     // ==================== Portfolio ====================
 
@@ -758,18 +851,29 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets historical candle data.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val candles = fyers.getHistory(HistoryParams(
-     *     symbol = "NSE:SBIN-EQ",
-     *     resolution = Resolution.DAY,
-     *     dateFormat = DateFormat.EPOCH,
-     *     rangeFrom = "1609459200",
+     * val params = HistoryParams {
+     *     symbol = "NSE:SBIN-EQ"
+     *     resolution = Resolution.DAY
+     *     dateFormat = DateFormat.EPOCH
+     *     rangeFrom = "1609459200"
      *     rangeTo = "1640995200"
-     * ))
-     * candles.forEach { candle ->
-     *     println("Open: ${candle.open}, High: ${candle.high}, Low: ${candle.low}, Close: ${candle.close}")
      * }
+     * val candles = fyers.getHistory(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * HistoryParams params = new HistoryParamsBuilder()
+     *     .symbol("NSE:SBIN-EQ")
+     *     .resolution(Resolution.DAY)
+     *     .dateFormat(DateFormat.EPOCH)
+     *     .rangeFrom("1609459200")
+     *     .rangeTo("1640995200")
+     *     .build();
+     *
+     * List<Candle> candles = fyers.getHistory(params);
      * ```
      *
      * @param params History parameters
@@ -804,44 +908,46 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * Example:
      * ```kotlin
-     * val depth = fyers.getMarketDepth(MarketDepthParams(
-     *     symbol = "NSE:SBIN-EQ",
-     *     ohlcvFlag = 1
-     * ))
+     * val depth = fyers.getMarketDepth(symbol = "NSE:SBIN-EQ")
      * depth.forEach { (symbol, data) ->
      *     println("$symbol: ${data.bids}, ${data.asks}")
      * }
      * ```
      *
-     * @param params Market depth parameters
+     * @param symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ")
+     * @param includeOhlcv Whether to include OHLCV data in response (default: true)
      * @return Map of symbol to [MarketDepthData]
      * @throws FyersApiException if API call fails
      * @see <a href="https://myapi.fyers.in/docsv3#tag/Data/paths/~1data~1depth/get">API Docs</a>
      */
-    fun getMarketDepth(params: MarketDepthParams): Map<String, MarketDepthData> =
-        executeGetMarketDepth(apiClient, params)
+    @JvmOverloads
+    fun getMarketDepth(symbol: String, includeOhlcv: Boolean = true): Map<String, MarketDepthData> =
+        executeGetMarketDepth(apiClient, symbol, includeOhlcv)
 
     /**
      * Gets option chain data.
      *
      * Example:
      * ```kotlin
-     * val optionChain = fyers.getOptionChain(OptionChainParams(
+     * val optionChain = fyers.getOptionChain(
      *     symbol = "NSE:NIFTY50-INDEX",
      *     strikeCount = 10
-     * ))
+     * )
      * optionChain.optionsChain?.forEach { entry ->
      *     println("Strike: ${entry.strikePrice}, LTP: ${entry.lastPrice}")
      * }
      * ```
      *
-     * @param params Option chain parameters
+     * @param symbol Underlying symbol in FYERS format (e.g., "NSE:NIFTY50-INDEX")
+     * @param strikeCount Number of strikes above and below ATM to fetch
+     * @param timestamp Optional timestamp filter
      * @return [OptionChainData] containing option chain entries
      * @throws FyersApiException if API call fails
      * @see <a href="https://myapi.fyers.in/docsv3#tag/Data/paths/~1data~1options~1chain/get">API Docs</a>
      */
-    fun getOptionChain(params: OptionChainParams): OptionChainData =
-        executeGetOptionChain(apiClient, params)
+    @JvmOverloads
+    fun getOptionChain(symbol: String, strikeCount: Int, timestamp: String? = null): OptionChainData =
+        executeGetOptionChain(apiClient, symbol, strikeCount, timestamp)
 
     /**
      * Gets market status for all exchanges and segments.
@@ -885,16 +991,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Calculates SPAN margin for F&O positions.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val margin = fyers.getSpanMargin(listOf(SpanMarginItem(
-     *     symbol = "NSE:NIFTY24JUNFUT",
-     *     qty = 50,
-     *     side = OrderSide.BUY,
-     *     type = OrderType.MARKET,
+     * val items = listOf(SpanMarginItem {
+     *     symbol = "NSE:NIFTY24JUNFUT"
+     *     qty = 50
+     *     side = OrderSide.BUY
+     *     type = OrderType.MARKET
      *     productType = ProductType.MARGIN
-     * )))
-     * println("Total margin: ${margin.totalMargin}")
+     * })
+     * val margin = fyers.getSpanMargin(items)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<SpanMarginItem> items = Arrays.asList(
+     *     new SpanMarginItemBuilder()
+     *         .symbol("NSE:NIFTY24JUNFUT")
+     *         .qty(50)
+     *         .side(OrderSide.BUY)
+     *         .type(OrderType.MARKET)
+     *         .productType(ProductType.MARGIN)
+     *         .build()
+     * );
+     *
+     * SpanMarginData margin = fyers.getSpanMargin(items);
      * ```
      *
      * @param items List of positions/orders to calculate margin for
@@ -908,16 +1029,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Calculates margin requirements for multiple orders.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val margin = fyers.getMultiOrderMargin(listOf(MultiOrderMarginItem(
-     *     symbol = "NSE:SBIN-EQ",
-     *     qty = 100,
-     *     side = OrderSide.BUY,
-     *     type = OrderType.MARKET,
+     * val items = listOf(MultiOrderMarginItem {
+     *     symbol = "NSE:SBIN-EQ"
+     *     qty = 100
+     *     side = OrderSide.BUY
+     *     type = OrderType.MARKET
      *     productType = ProductType.INTRADAY
-     * )))
-     * println("New order margin: ${margin.newOrderMargin}")
+     * })
+     * val margin = fyers.getMultiOrderMargin(items)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<MultiOrderMarginItem> items = Arrays.asList(
+     *     new MultiOrderMarginItemBuilder()
+     *         .symbol("NSE:SBIN-EQ")
+     *         .qty(100)
+     *         .side(OrderSide.BUY)
+     *         .type(OrderType.MARKET)
+     *         .productType(ProductType.INTRADAY)
+     *         .build()
+     * );
+     *
+     * MultiOrderMarginData margin = fyers.getMultiOrderMargin(items);
      * ```
      *
      * @param items List of orders to calculate margin for
@@ -933,17 +1069,31 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Places a GTT (Good Till Triggered) order.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val orderId = fyers.placeGttOrder(PlaceGttOrderParams(
-     *     side = OrderSide.BUY,
-     *     symbol = "NSE:SBIN-EQ",
-     *     productType = ProductType.CNC,
-     *     orderInfo = GttOrderInfo(
-     *         leg1 = GttOrderLeg(price = 605.0, triggerPrice = 600.0, qty = 10)
-     *     )
-     * ))
-     * println("GTT Order ID: $orderId")
+     * val params = PlaceGttOrderParams {
+     *     side = OrderSide.BUY
+     *     symbol = "NSE:SBIN-EQ"
+     *     productType = ProductType.CNC
+     *     orderInfo = GttOrderInfo {
+     *         leg1 = GttOrderLeg { price = 605.0; triggerPrice = 600.0; qty = 10 }
+     *     }
+     * }
+     * val orderId = fyers.placeGttOrder(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * PlaceGttOrderParams params = new PlaceGttOrderParamsBuilder()
+     *     .side(OrderSide.BUY)
+     *     .symbol("NSE:SBIN-EQ")
+     *     .productType(ProductType.CNC)
+     *     .orderInfo(new GttOrderInfoBuilder()
+     *         .leg1(new GttOrderLegBuilder().price(605.0).triggerPrice(600.0).qty(10).build())
+     *         .build())
+     *     .build();
+     *
+     * String orderId = fyers.placeGttOrder(params);
      * ```
      *
      * @param params GTT order parameters
@@ -960,19 +1110,27 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Allows updating trigger price, limit price, quantity, or other parameters
      * of an existing GTT order without canceling and recreating it.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * // Modify GTT order trigger and limit price
-     * val modifiedId = fyers.modifyGttOrder(ModifyGttOrderParams(
-     *     id = "gtt-order-123",
-     *     side = OrderSide.BUY,
-     *     symbol = "NSE:SBIN-EQ",
-     *     productType = ProductType.CNC,
-     *     orderInfo = GttOrderInfo(
-     *         leg1 = GttOrderLeg(price = 610.0, triggerPrice = 605.0, qty = 15)
-     *     )
-     * ))
-     * println("Modified GTT order: $modifiedId")
+     * val params = ModifyGttOrderParams {
+     *     id = "gtt-order-123"
+     *     orderInfo = GttOrderInfo {
+     *         leg1 = GttOrderLeg { price = 610.0; triggerPrice = 605.0; qty = 15 }
+     *     }
+     * }
+     * val modifiedId = fyers.modifyGttOrder(params)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * ModifyGttOrderParams params = new ModifyGttOrderParamsBuilder()
+     *     .id("gtt-order-123")
+     *     .orderInfo(new GttOrderInfoBuilder()
+     *         .leg1(new GttOrderLegBuilder().price(610.0).triggerPrice(605.0).qty(15).build())
+     *         .build())
+     *     .build();
+     *
+     * String modifiedId = fyers.modifyGttOrder(params);
      * ```
      *
      * @param params GTT modification parameters including id and new order info
@@ -1065,12 +1223,27 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Initiates eDIS transaction and returns CDSL authorization form HTML.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val cdslForm = fyers.initiateEdis(listOf(
-     *     EdisRecord(isinCode = "INE114A01011", qty = "1", symbol = "NSE:SAIL-EQ")
-     * ))
-     * // Render the HTML form to redirect user to CDSL portal
+     * val records = listOf(EdisRecord {
+     *     isinCode = "INE114A01011"
+     *     qty = "1"
+     *     symbol = "NSE:SAIL-EQ"
+     * })
+     * val cdslForm = fyers.initiateEdis(records)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<EdisRecord> records = Arrays.asList(
+     *     new EdisRecordBuilder()
+     *         .isinCode("INE114A01011")
+     *         .qty("1")
+     *         .symbol("NSE:SAIL-EQ")
+     *         .build()
+     * );
+     *
+     * String cdslForm = fyers.initiateEdis(records);
      * ```
      *
      * @param records List of holdings to authorize

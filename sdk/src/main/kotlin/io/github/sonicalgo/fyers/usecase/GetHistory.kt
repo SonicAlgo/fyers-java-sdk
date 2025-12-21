@@ -2,12 +2,14 @@ package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonValue
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.CandlesResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.util.toQueryParams
 
 /** Fetches historical candle data from API. */
+@JvmSynthetic
 internal fun executeGetHistory(apiClient: ApiClient, params: HistoryParams): List<Candle> {
     val response: CandlesResponse = apiClient.get(
         endpoint = "/history",
@@ -59,6 +61,7 @@ data class Candle(
  * @property contFlag Continuous data flag. Default CURRENT_CONTRACT
  * @property oiFlag Open Interest flag (F&O only). Default EXCLUDE
  */
+@GenerateBuilder
 data class HistoryParams(
     @JsonProperty("symbol")
     val symbol: String,
@@ -91,6 +94,7 @@ enum class Resolution(@JsonValue val value: String) {
     DAY("D"), DAY_1("1D");
 
     companion object {
+        @JvmStatic
         fun fromValue(value: String): Resolution? = entries.find { it.value == value }
     }
 }
@@ -101,6 +105,7 @@ enum class DateFormat(@JsonValue val value: Int) {
     @JsonProperty("1") FORMATTED(1);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): DateFormat? = entries.find { it.value == value }
     }
 }
@@ -111,6 +116,7 @@ enum class ContinuousFlag(@JsonValue val value: Int) {
     @JsonProperty("1") CONTINUOUS(1);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): ContinuousFlag? = entries.find { it.value == value }
     }
 }
@@ -121,6 +127,7 @@ enum class OpenInterestFlag(@JsonValue val value: Int) {
     @JsonProperty("1") INCLUDE(1);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): OpenInterestFlag? = entries.find { it.value == value }
     }
 }

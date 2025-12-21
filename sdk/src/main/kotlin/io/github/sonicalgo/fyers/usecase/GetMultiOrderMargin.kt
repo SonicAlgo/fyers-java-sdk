@@ -1,6 +1,7 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.MultiOrderMarginWrapperResponse
 import io.github.sonicalgo.fyers.common.OrderSide
 import io.github.sonicalgo.fyers.common.OrderType
@@ -9,19 +10,15 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Calculates margin for multiple orders via API. */
+@JvmSynthetic
 internal fun executeGetMultiOrderMargin(apiClient: ApiClient, items: List<MultiOrderMarginItem>): MultiOrderMarginData {
     val response: MultiOrderMarginWrapperResponse = apiClient.post(
         endpoint = "/multiorder/margin",
-        body = MultiOrderMarginRequest(data = items),
+        body = mapOf("data" to items),
         overrideBaseUrl = FyersConstants.BASE_URL_V3
     )
     return response.dataOrThrow()
 }
-
-// Internal request wrapper for multi-order margin API
-internal data class MultiOrderMarginRequest(
-    @JsonProperty("data") val data: List<MultiOrderMarginItem>
-)
 
 /**
  * Individual order item for multi-order margin calculation.
@@ -36,6 +33,7 @@ internal data class MultiOrderMarginRequest(
  * @property stopPrice Stop/trigger price for SL orders (default 0.0)
  * @property takeProfit Take profit price for BO orders (default 0.0)
  */
+@GenerateBuilder
 data class MultiOrderMarginItem(
     @JsonProperty("symbol") val symbol: String,
     @JsonProperty("qty") val qty: Int,

@@ -1,12 +1,14 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.IdResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Modifies a GTT order via API. */
+@JvmSynthetic
 internal fun executeModifyGttOrder(apiClient: ApiClient, params: ModifyGttOrderParams): String {
     Validators.validateGttOrderId(params.id, "id")
     val response: IdResponse = apiClient.patch(
@@ -23,6 +25,7 @@ internal fun executeModifyGttOrder(apiClient: ApiClient, params: ModifyGttOrderP
  * @property id The GTT order ID to modify
  * @property orderInfo Updated order information containing leg details
  */
+@GenerateBuilder
 data class ModifyGttOrderParams(
     @JsonProperty("id") val id: String,
     @JsonProperty("orderInfo") val orderInfo: GttOrderInfo

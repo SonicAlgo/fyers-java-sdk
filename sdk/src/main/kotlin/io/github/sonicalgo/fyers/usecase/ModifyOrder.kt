@@ -1,6 +1,7 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.IdResponse
 import io.github.sonicalgo.fyers.common.OrderSide
 import io.github.sonicalgo.fyers.common.OrderType
@@ -9,6 +10,7 @@ import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Modifies an order via API. */
+@JvmSynthetic
 internal fun executeModifyOrder(apiClient: ApiClient, params: ModifyOrderParams): String {
     Validators.validateOrderId(params.id, "id")
     val response: IdResponse = apiClient.patch(
@@ -31,6 +33,7 @@ internal fun executeModifyOrder(apiClient: ApiClient, params: ModifyOrderParams)
  * @property qty New quantity for the order
  * @property disclosedQty New disclosed quantity (allowed only for Equity)
  */
+@GenerateBuilder
 data class ModifyOrderParams(
     @JsonProperty("id")
     val id: String,

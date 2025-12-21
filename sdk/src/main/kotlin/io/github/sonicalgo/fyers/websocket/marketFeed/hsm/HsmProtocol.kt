@@ -152,6 +152,8 @@ internal object HsmProtocol {
      * @return Binary mode message
      */
     fun buildModeMessage(liteMode: Boolean, channel: Int = DEFAULT_CHANNEL): ByteArray {
+        require(channel in 0..63) { "Channel must be between 0 and 63, got: $channel" }
+
         // Buffer size: 2B header + 1B reqType + 1B fieldCount + (1+2+8) field1 + (1+2+1) field2 = 19 bytes
         val buffer = ByteBuffer.allocate(19).order(ByteOrder.BIG_ENDIAN)
 

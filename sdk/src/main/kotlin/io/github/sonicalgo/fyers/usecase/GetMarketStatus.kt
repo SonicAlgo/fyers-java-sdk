@@ -6,6 +6,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches market status from API. */
+@JvmSynthetic
 internal fun executeGetMarketStatus(apiClient: ApiClient): List<MarketStatusItem> {
     val response: MarketStatusWrapperResponse<MarketStatusItem> = apiClient.get(
         endpoint = "/marketStatus",

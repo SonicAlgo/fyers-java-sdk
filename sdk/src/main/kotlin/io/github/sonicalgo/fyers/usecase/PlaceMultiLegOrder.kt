@@ -2,11 +2,13 @@ package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonValue
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.*
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Places a multi-leg order via API. */
+@JvmSynthetic
 internal fun executePlaceMultiLegOrder(apiClient: ApiClient, params: PlaceMultiLegOrderParams): String {
     // Validate leg3 is required for 3-leg orders
     if (params.orderType == MultiLegOrderType.THREE_LEG) {
@@ -31,6 +33,7 @@ internal fun executePlaceMultiLegOrder(apiClient: ApiClient, params: PlaceMultiL
  * @property validity Order validity: IOC (Immediate or Cancel) (Mandatory)
  * @property legs The multi-leg order legs object containing leg1, leg2, and optionally leg3 (Mandatory)
  */
+@GenerateBuilder
 data class PlaceMultiLegOrderParams(
     @JsonProperty("orderTag")
     val orderTag: String? = null,
@@ -58,6 +61,7 @@ data class PlaceMultiLegOrderParams(
  * @property leg2 Second leg of the multi-leg order (Mandatory)
  * @property leg3 Third leg of the multi-leg order (Required for 3L orders)
  */
+@GenerateBuilder
 data class MultiLegOrderLegs(
     @JsonProperty("leg1")
     val leg1: MultiLegOrderLeg,
@@ -78,6 +82,7 @@ data class MultiLegOrderLegs(
  * @property type Order type: LIMIT (Mandatory)
  * @property limitPrice Limit price for the order (Mandatory)
  */
+@GenerateBuilder
 data class MultiLegOrderLeg(
     @JsonProperty("symbol")
     val symbol: String,
@@ -110,6 +115,7 @@ enum class MultiLegOrderType(@JsonValue val value: String) {
     THREE_LEG("3L");
 
     companion object {
+        @JvmStatic
         fun fromValue(value: String): MultiLegOrderType? = entries.find { it.value == value }
     }
 }

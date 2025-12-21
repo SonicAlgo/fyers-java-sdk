@@ -1,44 +1,27 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.annotation.JsonValue
 import io.github.sonicalgo.fyers.common.DepthWrapperResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
-import io.github.sonicalgo.fyers.util.toQueryParams
 
 /** Fetches market depth from API. */
-internal fun executeGetMarketDepth(apiClient: ApiClient, params: MarketDepthParams): Map<String, MarketDepthData> {
+@JvmSynthetic
+internal fun executeGetMarketDepth(
+    apiClient: ApiClient,
+    symbol: String,
+    includeOhlcv: Boolean
+): Map<String, MarketDepthData> {
+    val queryParams = mapOf(
+        "symbol" to symbol,
+        "ohlcv_flag" to if (includeOhlcv) "1" else "0"
+    )
     val response: DepthWrapperResponse<MarketDepthData> = apiClient.get(
         endpoint = "/depth",
-        queryParams = toQueryParams(params),
+        queryParams = queryParams,
         overrideBaseUrl = FyersConstants.BASE_URL_DATA
     )
     return response.depthOrThrow()
-}
-
-/**
- * Request parameters for fetching market depth.
- *
- * @property symbol Symbol in FYERS format (Mandatory)
- * @property ohlcvFlag Set to INCLUDE to include OHLCV data in response
- */
-data class MarketDepthParams(
-    @JsonProperty("symbol")
-    val symbol: String,
-
-    @JsonProperty("ohlcv_flag")
-    val ohlcvFlag: OhlcvFlag = OhlcvFlag.INCLUDE
-)
-
-/** OHLCV flag for market depth */
-enum class OhlcvFlag(@JsonValue val value: Int) {
-    @JsonProperty("0") EXCLUDE(0),
-    @JsonProperty("1") INCLUDE(1);
-
-    companion object {
-        fun fromValue(value: Int): OhlcvFlag? = entries.find { it.value == value }
-    }
 }
 
 /**

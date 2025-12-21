@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches order book from API. */
+@JvmSynthetic
 internal fun executeGetOrders(apiClient: ApiClient): List<OrderItem> {
     val response: OrderBookResponse<OrderItem> = apiClient.get(
         endpoint = "/orders",
@@ -50,6 +51,7 @@ enum class OrderStatus(@JsonValue val value: Int) {
     EXPIRED(7);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): OrderStatus? = entries.find { it.value == value }
     }
 }
@@ -81,6 +83,7 @@ enum class OrderSource(@JsonValue val value: String) {
     API("ITS");
 
     companion object {
+        @JvmStatic
         fun fromValue(value: String): OrderSource? = entries.find { it.value == value }
     }
 }
@@ -170,6 +173,7 @@ enum class InstrumentType(@JsonValue val value: Int) {
     MISC_BSE(50);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): InstrumentType? = entries.find { it.value == value }
     }
 }

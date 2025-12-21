@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches positions from API. */
+@JvmSynthetic
 internal fun executeGetPositions(apiClient: ApiClient): PositionsData {
     val response: PositionsWrapperResponse<PositionItem, PositionsOverall> = apiClient.get(
         endpoint = "/positions",

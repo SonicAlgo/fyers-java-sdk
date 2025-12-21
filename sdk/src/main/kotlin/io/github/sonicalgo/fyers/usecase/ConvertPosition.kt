@@ -1,6 +1,7 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.PositionDetailsResponse
 import io.github.sonicalgo.fyers.common.PositionSide
 import io.github.sonicalgo.fyers.common.ProductType
@@ -8,6 +9,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Converts a position between product types via API. */
+@JvmSynthetic
 internal fun executeConvertPosition(apiClient: ApiClient, params: ConvertPositionParams) {
     val response: PositionDetailsResponse = apiClient.post(
         endpoint = "/positions",
@@ -28,6 +30,7 @@ internal fun executeConvertPosition(apiClient: ApiClient, params: ConvertPositio
  * @property convertFrom Source product type: CNC, INTRADAY, MARGIN (Mandatory)
  * @property convertTo Target product type: CNC, INTRADAY, MARGIN (Mandatory)
  */
+@GenerateBuilder
 data class ConvertPositionParams(
     @JsonProperty("symbol")
     val symbol: String,

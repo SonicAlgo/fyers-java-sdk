@@ -6,6 +6,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches real-time quotes from API. */
+@JvmSynthetic
 internal fun executeGetQuotes(apiClient: ApiClient, symbols: List<String>): List<QuoteItem> {
     val response: QuotesWrapperResponse<QuoteItem> = apiClient.get(
         endpoint = "/quotes",

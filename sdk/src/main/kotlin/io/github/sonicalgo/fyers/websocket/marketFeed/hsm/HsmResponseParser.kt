@@ -224,6 +224,9 @@ internal class HsmResponseParser {
         // Topic name length (1 byte)
         val topicNameLen = buffer.get().toInt() and 0xFF
 
+        // Bounds check before reading topic name
+        if (buffer.remaining() < topicNameLen) return
+
         // Topic name
         val topicNameBytes = ByteArray(topicNameLen)
         buffer.get(topicNameBytes)

@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches GTT orders from API. */
+@JvmSynthetic
 internal fun executeGetGttOrders(apiClient: ApiClient): List<GttOrderItem> {
     val response: OrderBookResponse<GttOrderItem> = apiClient.get(
         endpoint = "/gtt/orders",

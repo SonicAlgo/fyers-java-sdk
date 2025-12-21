@@ -1,17 +1,14 @@
 plugins {
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm")
+    id("com.google.devtools.ksp")
     id("com.google.protobuf") version "0.9.5"
     id("com.vanniktech.maven.publish") version "0.35.0"
     application
     signing
 }
 
-application {
-    mainClass.set("io.github.sonicalgo.fyers.AppKt")
-}
-
 group = "io.github.sonicalgo"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -25,12 +22,20 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.20.1")
     implementation("com.google.protobuf:protobuf-java:4.33.1")
     implementation("com.google.protobuf:protobuf-kotlin:4.33.1")
+
+    // Builder generator
+    implementation(project(":builder-annotations"))
+    ksp(project(":builder-processor"))
 }
 
 kotlin {
     jvmToolchain(11)
     compilerOptions {
         freeCompilerArgs.add("-Xannotation-default-target=param-property")
+    }
+    // Include KSP generated sources
+    sourceSets.main {
+        kotlin.srcDir("build/generated/ksp/main/kotlin")
     }
 }
 
@@ -62,7 +67,7 @@ mavenPublishing {
     coordinates(
         groupId = "io.github.sonicalgo",
         artifactId = "fyers-java-sdk",
-        version = "1.0.0",
+        version = "1.1.0",
     )
 
     pom {

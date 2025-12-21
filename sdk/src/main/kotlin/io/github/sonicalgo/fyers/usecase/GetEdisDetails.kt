@@ -1,13 +1,14 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import io.github.sonicalgo.fyers.common.EdisDetailsListWrapperResponse
+import io.github.sonicalgo.fyers.common.ListDataResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches eDIS details from API. */
+@JvmSynthetic
 internal fun executeGetEdisDetails(apiClient: ApiClient): List<EdisDetailsItem> {
-    val response: EdisDetailsListWrapperResponse<EdisDetailsItem> = apiClient.get(
+    val response: ListDataResponse<EdisDetailsItem> = apiClient.get(
         endpoint = "/details",
         overrideBaseUrl = FyersConstants.BASE_URL_V2
     )

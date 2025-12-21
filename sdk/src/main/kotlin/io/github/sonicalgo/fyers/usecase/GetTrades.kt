@@ -6,6 +6,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches trade book from API. */
+@JvmSynthetic
 internal fun executeGetTrades(apiClient: ApiClient): List<TradeItem> {
     val response: TradeBookResponse<TradeItem> = apiClient.get(
         endpoint = "/tradebook",

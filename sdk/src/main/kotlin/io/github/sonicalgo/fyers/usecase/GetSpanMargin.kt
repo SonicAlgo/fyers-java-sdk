@@ -1,27 +1,24 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.builder.GenerateBuilder
+import io.github.sonicalgo.fyers.common.DataResponse
 import io.github.sonicalgo.fyers.common.OrderSide
 import io.github.sonicalgo.fyers.common.OrderType
 import io.github.sonicalgo.fyers.common.ProductType
-import io.github.sonicalgo.fyers.common.SpanMarginWrapperResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Calculates SPAN margin via API. */
+@JvmSynthetic
 internal fun executeGetSpanMargin(apiClient: ApiClient, items: List<SpanMarginItem>): SpanMarginData {
-    val response: SpanMarginWrapperResponse = apiClient.post(
+    val response: DataResponse<SpanMarginData> = apiClient.post(
         endpoint = "/span_margin",
-        body = SpanMarginRequest(data = items),
+        body = mapOf("data" to items),
         overrideBaseUrl = FyersConstants.BASE_URL_V2
     )
     return response.dataOrThrow()
 }
-
-// Internal request wrapper for SPAN margin API
-internal data class SpanMarginRequest(
-    @JsonProperty("data") val data: List<SpanMarginItem>
-)
 
 /**
  * Individual item for SPAN margin calculation.
@@ -34,6 +31,7 @@ internal data class SpanMarginRequest(
  * @property limitPrice Limit price for the order (default 0.0)
  * @property stopLoss Stop loss price (default 0.0)
  */
+@GenerateBuilder
 data class SpanMarginItem(
     @JsonProperty("symbol") val symbol: String,
     @JsonProperty("qty") val qty: Int,

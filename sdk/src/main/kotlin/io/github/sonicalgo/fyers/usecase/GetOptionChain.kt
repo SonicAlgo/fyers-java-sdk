@@ -4,30 +4,29 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.common.DataResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
-import io.github.sonicalgo.fyers.util.toQueryParams
 
 /** Fetches option chain data from API. */
-internal fun executeGetOptionChain(apiClient: ApiClient, params: OptionChainParams): OptionChainData {
+@JvmSynthetic
+internal fun executeGetOptionChain(
+    apiClient: ApiClient,
+    symbol: String,
+    strikeCount: Int,
+    timestamp: String?
+): OptionChainData {
+    val queryParams = buildMap {
+        put("symbol", symbol)
+        put("strikecount", strikeCount.toString())
+        if (timestamp != null) {
+            put("timestamp", timestamp)
+        }
+    }
     val response: DataResponse<OptionChainData> = apiClient.get(
         endpoint = "/options-chain-v3",
-        queryParams = toQueryParams(params),
+        queryParams = queryParams,
         overrideBaseUrl = FyersConstants.BASE_URL_DATA
     )
     return response.dataOrThrow()
 }
-
-/**
- * Request parameters for fetching option chain data.
- *
- * @property symbol Underlying symbol (Mandatory)
- * @property strikeCount Number of strikes above and below ATM to fetch (Mandatory)
- * @property timestamp Optional timestamp filter
- */
-data class OptionChainParams(
-    @JsonProperty("symbol") val symbol: String,
-    @JsonProperty("strikecount") val strikeCount: Int,
-    @JsonProperty("timestamp") val timestamp: String? = null
-)
 
 /**
  * Option chain data containing all strikes and market information.

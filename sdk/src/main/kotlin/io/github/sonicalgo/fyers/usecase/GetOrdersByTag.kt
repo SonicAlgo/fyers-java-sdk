@@ -5,6 +5,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches orders filtered by order tag from API. */
+@JvmSynthetic
 internal fun executeGetOrdersByTag(apiClient: ApiClient, orderTag: String): List<OrderItem> {
     require(orderTag.isNotBlank()) { "orderTag cannot be empty" }
     val response: OrderBookResponse<OrderItem> = apiClient.get(

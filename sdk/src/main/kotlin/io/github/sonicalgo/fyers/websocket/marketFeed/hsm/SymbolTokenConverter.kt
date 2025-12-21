@@ -1,6 +1,5 @@
 package io.github.sonicalgo.fyers.websocket.marketFeed.hsm
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
@@ -117,10 +116,9 @@ internal class SymbolTokenConverter(private val apiClient: ApiClient) {
      */
     private fun fetchTokensFromApi(symbols: List<String>) {
         try {
-            val request = SymbolTokenRequest(symbols = symbols)
             val response: SymbolTokenResponse = apiClient.post(
                 endpoint = FyersConstants.SYMBOL_TOKEN_ENDPOINT,
-                body = request,
+                body = mapOf("symbols" to symbols),
                 overrideBaseUrl = FyersConstants.BASE_URL_DATA
             )
 
@@ -181,14 +179,8 @@ internal data class SymbolConversionResult(
     val hasIndexDepthError: Boolean
 )
 
-// Request/Response models for API call
+// Response model for API call (request uses Map directly)
 
-@JsonIgnoreProperties(ignoreUnknown = true)
-internal data class SymbolTokenRequest(
-    @JsonProperty("symbols") val symbols: List<String>  // API expects array, not comma-separated string
-)
-
-@JsonIgnoreProperties(ignoreUnknown = true)
 internal data class SymbolTokenResponse(
     @JsonProperty("s") val s: String?,
     @JsonProperty("code") val code: Int?,

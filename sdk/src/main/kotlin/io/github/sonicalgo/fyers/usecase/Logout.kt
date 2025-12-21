@@ -5,6 +5,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Logs out user via API. */
+@JvmSynthetic
 internal fun executeLogout(apiClient: ApiClient) {
     val response: StatusResponse = apiClient.post(
         endpoint = "/logout",

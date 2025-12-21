@@ -5,6 +5,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches trades filtered by order tag from API. */
+@JvmSynthetic
 internal fun executeGetTradesByTag(apiClient: ApiClient, orderTag: String): List<TradeItem> {
     require(orderTag.isNotBlank()) { "orderTag cannot be empty" }
     val response: TradeBookResponse<TradeItem> = apiClient.get(

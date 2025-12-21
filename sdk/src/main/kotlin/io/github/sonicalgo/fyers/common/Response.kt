@@ -3,7 +3,6 @@ package io.github.sonicalgo.fyers.common
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.exception.FyersApiException
 import io.github.sonicalgo.fyers.usecase.MultiOrderMarginData
-import io.github.sonicalgo.fyers.usecase.SpanMarginData
 
 // ==================== Response Validation Helper ====================
 
@@ -224,15 +223,16 @@ internal data class PositionDetailsResponse(
 }
 
 /**
- * Internal response wrapper for multi-order responses.
+ * Internal response wrapper for responses with a list `data` field.
+ * Used by multi-order operations and eDIS details.
  */
-internal data class MultiOrderWrapperResponse<T>(
+internal data class ListDataResponse<T>(
     @JsonProperty("s") val status: String,
     @JsonProperty("code") val code: Int,
     @JsonProperty("message") val message: String,
     @JsonProperty("data") val data: List<T>? = null
 ) {
-    fun resultsOrThrow(): List<T> {
+    fun dataOrThrow(): List<T> {
         ResponseHelper.validate(status, code, message)
         return data ?: emptyList()
     }
@@ -272,36 +272,6 @@ internal data class MultiOrderMarginResponseData(
 )
 
 /**
- * Internal response wrapper for SPAN margin responses.
- */
-internal data class SpanMarginWrapperResponse(
-    @JsonProperty("s") val status: String,
-    @JsonProperty("code") val code: Int,
-    @JsonProperty("message") val message: String,
-    @JsonProperty("data") val data: SpanMarginData? = null
-) {
-    fun dataOrThrow(): SpanMarginData {
-        ResponseHelper.validate(status, code, message)
-        return ResponseHelper.requireField(data, "data")
-    }
-}
-
-/**
- * Internal response wrapper for TPIN generation responses.
- */
-internal data class TpinGenerationWrapperResponse(
-    @JsonProperty("s") val status: String,
-    @JsonProperty("code") val code: Int,
-    @JsonProperty("message") val message: String,
-    @JsonProperty("data") val data: String? = null
-) {
-    fun dataOrThrow(): String {
-        ResponseHelper.validate(status, code, message)
-        return ResponseHelper.requireField(data, "data")
-    }
-}
-
-/**
  * Internal response wrapper for validate auth code responses.
  */
 internal data class ValidateAuthCodeWrapperResponse(
@@ -336,34 +306,27 @@ internal data class ValidateRefreshTokenWrapperResponse(
 }
 
 /**
- * Internal response wrapper for eDIS details list responses.
+ * Internal response wrapper for verify PIN responses.
  */
-internal data class EdisDetailsListWrapperResponse<T>(
-    @JsonProperty("s") val status: String,
-    @JsonProperty("code") val code: Int,
-    @JsonProperty("message") val message: String,
-    @JsonProperty("data") val data: List<T>? = null
+internal data class VerifyPinWrapperResponse(
+    @JsonProperty("s") val status: String?,
+    @JsonProperty("code") val code: Int?,
+    @JsonProperty("message") val message: String?,
+    @JsonProperty("data") val data: VerifyPinData?
 ) {
-    fun dataOrThrow(): List<T> {
-        ResponseHelper.validate(status, code, message)
-        return data ?: emptyList()
+    fun accessTokenOrThrow(): String {
+        if (status != "ok") {
+            throw FyersApiException("${code ?: 0}: ${message ?: "Unknown error"}", null)
+        }
+        return data?.accessToken
+            ?: throw FyersApiException("accessToken is null in verifyPin response", null)
     }
 }
 
 /**
- * Error model for Fyers API errors.
- *
- * @property status Status of the response - typically "error"
- * @property code Error code identifying the specific error
- * @property message Human-readable error message
+ * Internal data class for verify PIN response data.
  */
-data class FyersError(
-    @JsonProperty("s")
-    val status: String? = null,
-
-    @JsonProperty("code")
-    val code: Int? = null,
-
-    @JsonProperty("message")
-    val message: String? = null
+internal data class VerifyPinData(
+    @JsonProperty("access_token") val accessToken: String?,
+    @JsonProperty("refresh_token") val refreshToken: String?
 )

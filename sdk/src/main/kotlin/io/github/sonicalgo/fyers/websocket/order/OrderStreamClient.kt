@@ -153,7 +153,8 @@ class OrderStreamClient internal constructor(
                 else -> {
                     // General/system message
                     val type = json.get("type")?.asText() ?: "unknown"
-                    val data = objectMapper.convertValue(json, Map::class.java) as Map<String, Any?>
+                    @Suppress("UNCHECKED_CAST")
+                    val data = objectMapper.convertValue(json, Map::class.java) as? Map<String, Any?> ?: emptyMap()
                     notifyListeners { it.onGeneralUpdate(WsGeneralUpdate(type, data)) }
                 }
             }
@@ -179,7 +180,7 @@ class OrderStreamClient internal constructor(
     }
 
     private fun parseOrderUpdate(json: JsonNode): WsOrderUpdate {
-        val orderNode = json.get("orders")
+        val orderNode = json.get("orders") ?: json // fallback to root if "orders" key missing
         return WsOrderUpdate(
             id = orderNode.getString("id") ?: "",
             exchOrdId = orderNode.getString("id_exchange"),
@@ -210,7 +211,7 @@ class OrderStreamClient internal constructor(
     }
 
     private fun parseTradeUpdate(json: JsonNode): WsTradeUpdate {
-        val tradeNode = json.get("trades")
+        val tradeNode = json.get("trades") ?: json // fallback to root if "trades" key missing
         return WsTradeUpdate(
             tradeNumber = tradeNode.getString("id_fill"),
             orderNumber = tradeNode.getString("id") ?: "",
@@ -231,7 +232,7 @@ class OrderStreamClient internal constructor(
     }
 
     private fun parsePositionUpdate(json: JsonNode): WsPositionUpdate {
-        val posNode = json.get("positions")
+        val posNode = json.get("positions") ?: json // fallback to root if "positions" key missing
         return WsPositionUpdate(
             id = posNode.getString("id") ?: "",
             symbol = posNode.getString("symbol") ?: "",

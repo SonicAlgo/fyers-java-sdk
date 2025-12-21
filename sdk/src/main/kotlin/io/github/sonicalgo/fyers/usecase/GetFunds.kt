@@ -6,6 +6,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches fund information from API. */
+@JvmSynthetic
 internal fun executeGetFunds(apiClient: ApiClient): List<FundItem> {
     val response: FundLimitResponse<FundItem> = apiClient.get(
         endpoint = "/funds",

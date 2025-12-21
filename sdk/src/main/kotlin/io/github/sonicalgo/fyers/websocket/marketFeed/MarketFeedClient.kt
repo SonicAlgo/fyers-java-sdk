@@ -568,13 +568,19 @@ class MarketFeedClient internal constructor(
      * Closes the client and releases resources.
      */
     override fun close() {
-        authenticated = false
-        subscriptions.values.forEach { it.clear() }
-        pendingSubscriptions.values.forEach { it.clear() }
-        tokenToSymbol.clear()
-        responseParser.clearCache()
-        symbolConverter.clearCache()
-        super.close()
-        listeners.clear()
+        try {
+            authenticated = false
+            subscriptions.values.forEach { it.clear() }
+            pendingSubscriptions.values.forEach { it.clear() }
+            tokenToSymbol.clear()
+            responseParser.clearCache()
+            symbolConverter.clearCache()
+        } finally {
+            try {
+                super.close()
+            } finally {
+                listeners.clear()
+            }
+        }
     }
 }

@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
 /** Fetches user profile from API. */
+@JvmSynthetic
 internal fun executeGetProfile(apiClient: ApiClient): ProfileData {
     val response: DataResponse<ProfileData> = apiClient.get(
         endpoint = "/profile",

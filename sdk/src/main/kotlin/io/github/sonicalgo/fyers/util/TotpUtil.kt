@@ -4,6 +4,7 @@ import io.github.sonicalgo.fyers.util.TotpUtil.computeTotp
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.experimental.and
+import kotlin.math.pow
 
 /**
  * TOTP (Time-based One-Time Password) utility for generating 6-digit codes.
@@ -93,7 +94,7 @@ object TotpUtil {
 
         val hmac = hmacSha1(key, counterBytes)
         val code = dynamicTruncate(hmac)
-        val otp = code % Math.pow(10.0, CODE_DIGITS.toDouble()).toInt()
+        val otp = code % 10.0.pow(CODE_DIGITS.toDouble()).toInt()
 
         return otp.toString().padStart(CODE_DIGITS, '0')
     }

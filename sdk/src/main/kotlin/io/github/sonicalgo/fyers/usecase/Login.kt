@@ -2,6 +2,7 @@ package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.common.TokenData
+import io.github.sonicalgo.fyers.common.VerifyPinWrapperResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConfig
 import io.github.sonicalgo.fyers.config.FyersConstants
@@ -11,26 +12,31 @@ import java.util.*
 
 // Performs automatic/programmatic login without browser redirection
 // Auto-configures access token in SDK config after successful login
+@JvmSynthetic
 internal fun executeLogin(
     apiClient: ApiClient,
     config: FyersConfig,
-    params: LoginParams
+    clientId: String,
+    totpSecret: String,
+    pin: String,
+    appSecret: String,
+    redirectUri: String
 ): TokenData {
     // Step 1: Send OTP
-    val requestKey1 = sendOtp(apiClient, config, params.clientId)
+    val requestKey1 = sendOtp(apiClient, config, clientId)
 
     // Step 2: Verify OTP (using TOTP)
-    val totp = TotpUtil.generateTotp(params.totpSecret)
+    val totp = TotpUtil.generateTotp(totpSecret)
     val requestKey2 = verifyOtp(apiClient, requestKey1, totp)
 
     // Step 3: Verify PIN
-    val intermediateToken = verifyPin(apiClient, requestKey2, params.pin)
+    val intermediateToken = verifyPin(apiClient, requestKey2, pin)
 
     // Step 4: Generate auth token
-    val authCode = generateToken(apiClient, config, params.clientId, params.redirectUri, intermediateToken)
+    val authCode = generateToken(apiClient, config, clientId, redirectUri, intermediateToken)
 
     // Step 5: Exchange auth code for access token
-    val tokenData = executeValidateAuthCode(apiClient, config, ValidateAuthCodeParams(params.appSecret, authCode))
+    val tokenData = executeValidateAuthCode(apiClient, config, appSecret, authCode)
 
     // Step 6: Auto-configure access token
     config.accessToken = tokenData.accessToken
@@ -42,34 +48,16 @@ internal fun executeLogin(
     return tokenData
 }
 
-/**
- * Parameters for automatic login flow.
- *
- * @property clientId The Fyers client ID (e.g., "FY12345")
- * @property totpSecret The Base32 encoded TOTP secret from authenticator setup
- * @property pin The PIN for Fyers account
- * @property appSecret The application secret (from Fyers dashboard)
- * @property redirectUri The callback URL configured in the app
- */
-data class LoginParams(
-    val clientId: String,
-    val totpSecret: String,
-    val pin: String,
-    val appSecret: String,
-    val redirectUri: String
-)
-
 // ==================== Internal Helper Functions ====================
 
 // Sends OTP to the registered mobile number
 private fun sendOtp(apiClient: ApiClient, config: FyersConfig, clientId: String): String {
-    val request = SendOtpRequest(
-        fyId = Base64.getEncoder().encodeToString(clientId.toByteArray()),
-        appId = config.appId
-    )
     val response: SendOtpResponse = apiClient.post(
         endpoint = "/send_login_otp_v2",
-        body = request,
+        body = mapOf(
+            "fy_id" to Base64.getEncoder().encodeToString(clientId.toByteArray()),
+            "app_id" to config.appId
+        ),
         overrideBaseUrl = FyersConstants.BASE_URL_AUTH
     )
     return response.requestKey
@@ -78,13 +66,12 @@ private fun sendOtp(apiClient: ApiClient, config: FyersConfig, clientId: String)
 
 // Verifies the OTP (TOTP generated from authenticator app)
 private fun verifyOtp(apiClient: ApiClient, requestKey: String, otp: String): String {
-    val request = VerifyOtpRequest(
-        requestKey = requestKey,
-        otp = otp
-    )
     val response: VerifyOtpResponse = apiClient.post(
         endpoint = "/verify_otp",
-        body = request,
+        body = mapOf(
+            "request_key" to requestKey,
+            "otp" to otp
+        ),
         overrideBaseUrl = FyersConstants.BASE_URL_AUTH
     )
     return response.requestKey
@@ -93,17 +80,16 @@ private fun verifyOtp(apiClient: ApiClient, requestKey: String, otp: String): St
 
 // Verifies the user's 4-digit PIN
 private fun verifyPin(apiClient: ApiClient, requestKey: String, pin: String): String {
-    val request = VerifyPinRequest(
-        requestKey = requestKey,
-        identifier = Base64.getEncoder().encodeToString(pin.toByteArray())
-    )
-    val response: VerifyPinResponse = apiClient.post(
+    val response: VerifyPinWrapperResponse = apiClient.post(
         endpoint = "/verify_pin_v2",
-        body = request,
+        body = mapOf(
+            "request_key" to requestKey,
+            "identity_type" to "pin",
+            "identifier" to Base64.getEncoder().encodeToString(pin.toByteArray())
+        ),
         overrideBaseUrl = FyersConstants.BASE_URL_AUTH
     )
-    return response.data?.accessToken
-        ?: throw FyersApiException("verifyPin: accessToken is null in response", 0)
+    return response.accessTokenOrThrow()
 }
 
 // Generates authorization code using the intermediate access token
@@ -114,14 +100,20 @@ private fun generateToken(
     redirectUri: String,
     intermediateToken: String
 ): String {
-    val request = GenerateTokenRequest(
-        fyersId = clientId,
-        appId = config.appId,
-        redirectUri = redirectUri
-    )
     val response: GenerateTokenResponse = apiClient.postAllowRedirect(
         endpoint = "/token",
-        body = request,
+        body = mapOf(
+            "fyers_id" to clientId,
+            "app_id" to config.appId,
+            "redirect_uri" to redirectUri,
+            "appType" to "100",
+            "code_challenge" to "",
+            "state" to "None",
+            "scope" to "",
+            "nonce" to "",
+            "response_type" to "code",
+            "create_cookie" to true
+        ),
         overrideBaseUrl = FyersConstants.BASE_URL_V3,
         authOverride = "Bearer $intermediateToken"
     )
@@ -141,55 +133,14 @@ private fun extractAuthCodeFromUrl(url: String): String {
     return match.groupValues[1]
 }
 
-// ==================== Internal Request/Response Models ====================
-
-internal data class SendOtpRequest(
-    @JsonProperty("fy_id") val fyId: String,
-    @JsonProperty("app_id") val appId: String
-)
+// ==================== Internal Response Models ====================
 
 internal data class SendOtpResponse(
     @JsonProperty("request_key") val requestKey: String?
 )
 
-internal data class VerifyOtpRequest(
-    @JsonProperty("request_key") val requestKey: String,
-    @JsonProperty("otp") val otp: String
-)
-
 internal data class VerifyOtpResponse(
     @JsonProperty("request_key") val requestKey: String?
-)
-
-internal data class VerifyPinRequest(
-    @JsonProperty("request_key") val requestKey: String,
-    @JsonProperty("identity_type") val identityType: String = "pin",
-    @JsonProperty("identifier") val identifier: String
-)
-
-internal data class VerifyPinResponse(
-    @JsonProperty("s") val status: String?,
-    @JsonProperty("code") val code: Int?,
-    @JsonProperty("message") val message: String?,
-    @JsonProperty("data") val data: VerifyPinData?
-)
-
-internal data class VerifyPinData(
-    @JsonProperty("access_token") val accessToken: String?,
-    @JsonProperty("refresh_token") val refreshToken: String?
-)
-
-internal data class GenerateTokenRequest(
-    @JsonProperty("fyers_id") val fyersId: String,
-    @JsonProperty("app_id") val appId: String,
-    @JsonProperty("redirect_uri") val redirectUri: String,
-    @JsonProperty("appType") val appType: String = "100",
-    @JsonProperty("code_challenge") val codeChallenge: String = "",
-    @JsonProperty("state") val state: String = "None",
-    @JsonProperty("scope") val scope: String = "",
-    @JsonProperty("nonce") val nonce: String = "",
-    @JsonProperty("response_type") val responseType: String = "code",
-    @JsonProperty("create_cookie") val createCookie: Boolean = true
 )
 
 internal data class GenerateTokenResponse(

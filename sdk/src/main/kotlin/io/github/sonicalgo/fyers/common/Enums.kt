@@ -27,6 +27,7 @@ enum class Segment(@JsonValue val value: Int) {
     COMMODITY(20);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): Segment? = entries.find { it.value == value }
     }
 }
@@ -51,6 +52,7 @@ enum class Exchange(@JsonValue val value: Int) {
     BSE(12);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): Exchange? = entries.find { it.value == value }
     }
 }
@@ -79,6 +81,7 @@ enum class OrderType(@JsonValue val value: Int) {
     STOP_LIMIT(4);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): OrderType? = entries.find { it.value == value }
     }
 }
@@ -99,6 +102,7 @@ enum class OrderSide(@JsonValue val value: Int) {
     SELL(-1);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): OrderSide? = entries.find { it.value == value }
     }
 }
@@ -139,6 +143,7 @@ enum class ProductType(@JsonValue val value: String) {
     ALL("ALL");
 
     companion object {
+        @JvmStatic
         fun fromValue(value: String): ProductType? = entries.find { it.value == value }
     }
 }
@@ -159,6 +164,7 @@ enum class OrderValidity(@JsonValue val value: String) {
     IOC("IOC");
 
     companion object {
+        @JvmStatic
         fun fromValue(value: String): OrderValidity? = entries.find { it.value == value }
     }
 }
@@ -183,6 +189,7 @@ enum class PositionSide(@JsonValue val value: Int) {
     CLOSED(0);
 
     companion object {
+        @JvmStatic
         fun fromValue(value: Int): PositionSide? = entries.find { it.value == value }
     }
 }

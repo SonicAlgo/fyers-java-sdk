@@ -1,6 +1,5 @@
 package io.github.sonicalgo.fyers.usecase
 
-import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.common.TokenData
 import io.github.sonicalgo.fyers.common.ValidateAuthCodeWrapperResponse
 import io.github.sonicalgo.fyers.config.ApiClient
@@ -9,40 +8,25 @@ import io.github.sonicalgo.fyers.config.FyersConstants
 import java.security.MessageDigest
 
 // Exchanges an authorization code for access token
+@JvmSynthetic
 internal fun executeValidateAuthCode(
     apiClient: ApiClient,
     config: FyersConfig,
-    params: ValidateAuthCodeParams
+    appSecret: String,
+    code: String
 ): TokenData {
-    val appIdHash = computeAppIdHash(config.appId, params.appSecret)
+    val appIdHash = computeAppIdHash(config.appId, appSecret)
     val response: ValidateAuthCodeWrapperResponse = apiClient.post(
         endpoint = "/validate-authcode",
-        body = ValidateAuthCodeRequest(
-            appIdHash = appIdHash,
-            code = params.code
+        body = mapOf(
+            "grant_type" to "authorization_code",
+            "appIdHash" to appIdHash,
+            "code" to code
         ),
         overrideBaseUrl = FyersConstants.BASE_URL_V3
     )
     return response.tokenDataOrThrow()
 }
-
-/**
- * Parameters for validating authorization code.
- *
- * @property appSecret The application secret (from Fyers dashboard)
- * @property code The authorization code received from the callback
- */
-data class ValidateAuthCodeParams(
-    val appSecret: String,
-    val code: String
-)
-
-// Internal request class for validate auth code API
-internal data class ValidateAuthCodeRequest(
-    @JsonProperty("grant_type") val grantType: String = "authorization_code",
-    @JsonProperty("appIdHash") val appIdHash: String,
-    @JsonProperty("code") val code: String
-)
 
 /**
  * Computes the SHA-256 hash of the app credentials for authentication.
