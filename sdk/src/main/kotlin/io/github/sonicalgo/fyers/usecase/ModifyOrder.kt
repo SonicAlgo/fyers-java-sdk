@@ -25,8 +25,8 @@ internal fun executeModifyOrder(apiClient: ApiClient, params: ModifyOrderParams)
  * Request parameters for modifying an existing order.
  * Only pending orders can be modified.
  *
- * @property id The order id to modify (Mandatory)
- * @property type Order type: LIMIT, MARKET, STOP(SL-M), STOP_LIMIT(SL-L) (Mandatory)
+ * @property id The order ID to modify
+ * @property type Order type: LIMIT, MARKET, STOP(SL-M), STOP_LIMIT(SL-L)
  * @property side Order side: BUY or SELL (optional)
  * @property limitPrice New limit price for the order
  * @property stopPrice New stop/trigger price for the order

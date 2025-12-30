@@ -8,6 +8,7 @@ import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.config.FyersWebSocketConfig
 import io.github.sonicalgo.fyers.proto.FyersProto
 import io.github.sonicalgo.fyers.websocket.BaseWebSocketClient
+import io.github.sonicalgo.fyers.websocket.marketFeed.MarketFeedClient
 import okhttp3.OkHttpClient
 import okio.ByteString
 import java.io.Closeable
@@ -20,7 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * This client provides real-time 50-level market depth via protobuf binary protocol.
  * Uses wss://rtsocket-api.fyers.in/versova.
  *
- * **Note**: For LTP, quotes, and 5-level depth, use [HsmDataClient] instead (recommended).
+ * **Note**: For LTP, quotes, and 5-level depth, use [MarketFeedClient] instead (recommended).
  * This client is specifically for 50-level depth which is not available via HSM.
  *
  * ## Features
@@ -64,7 +65,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * client.connect();
  * ```
  *
- * @see HsmDataClient For LTP, quotes, and 5-level depth (recommended for most use cases)
+ * @see MarketFeedClient For LTP, quotes, and 5-level depth (recommended for most use cases)
  */
 class TbtStreamClient internal constructor(
     httpClient: OkHttpClient,

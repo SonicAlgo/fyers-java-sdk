@@ -8,6 +8,7 @@ import io.github.sonicalgo.fyers.common.OrderType
 import io.github.sonicalgo.fyers.common.ProductType
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 
 /** Calculates SPAN margin via API. */
 @JvmSynthetic
@@ -23,13 +24,13 @@ internal fun executeGetSpanMargin(apiClient: ApiClient, items: List<SpanMarginIt
 /**
  * Individual item for SPAN margin calculation.
  *
- * @property symbol Symbol in FYERS format (e.g., "NSE:NIFTY24JUNFUT")
+ * @property symbol Symbol in FYERS format (e.g., "NSE:NIFTY24JUNFUT"). Use [Symbol] utility to build symbols.
  * @property qty Quantity of the position
  * @property side Order side: BUY or SELL
  * @property type Order type: LIMIT, MARKET, STOP, STOP_LIMIT
  * @property productType Product type: CNC, INTRADAY, MARGIN
- * @property limitPrice Limit price for the order (default 0.0)
- * @property stopLoss Stop loss price (default 0.0)
+ * @property limitPrice Limit price for the order (default: 0.0)
+ * @property stopLoss Stop loss price (default: 0.0)
  */
 @GenerateBuilder
 data class SpanMarginItem(

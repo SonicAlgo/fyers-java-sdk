@@ -3,10 +3,11 @@ package io.github.sonicalgo.fyers.usecase
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonValue
 import io.github.sonicalgo.builder.GenerateBuilder
+import io.github.sonicalgo.core.util.toQueryParams
 import io.github.sonicalgo.fyers.common.CandlesResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
-import io.github.sonicalgo.fyers.util.toQueryParams
+import io.github.sonicalgo.fyers.util.Symbol
 
 /** Fetches historical candle data from API. */
 @JvmSynthetic
@@ -53,13 +54,13 @@ data class Candle(
 /**
  * Request parameters for fetching historical candle data.
  *
- * @property symbol Symbol in FYERS format (Mandatory)
- * @property resolution Candle resolution: SECONDS_5, MINUTE_1, DAY, etc. (Mandatory)
- * @property dateFormat Date format: EPOCH or FORMATTED (yyyy-mm-dd) (Mandatory)
- * @property rangeFrom Start of date range (Mandatory)
- * @property rangeTo End of date range (Mandatory)
- * @property contFlag Continuous data flag. Default CURRENT_CONTRACT
- * @property oiFlag Open Interest flag (F&O only). Default EXCLUDE
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ"). Use [Symbol] utility to build symbols.
+ * @property resolution Candle resolution: SECONDS_5, MINUTE_1, DAY, etc.
+ * @property dateFormat Date format: EPOCH or FORMATTED (yyyy-mm-dd)
+ * @property rangeFrom Start of date range
+ * @property rangeTo End of date range
+ * @property contFlag Continuous data flag (default: CURRENT_CONTRACT)
+ * @property oiFlag Open Interest flag for F&O (default: EXCLUDE)
  */
 @GenerateBuilder
 data class HistoryParams(

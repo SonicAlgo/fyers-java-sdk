@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
 
-/** Fetches symbol master data from API. */
+/** Fetches symbol master data from public URL. */
 @JvmSynthetic
 internal fun executeGetSymbolMaster(apiClient: ApiClient, segment: SymbolMasterSegment): Map<String, SymbolMasterItem> {
     val url = "${FyersConstants.SYMBOL_MASTER_BASE_URL}/${segment.fileName}"
-    return apiClient.getFromUrl(url)
+    return apiClient.downloadJson(url)
 }
 
 /**

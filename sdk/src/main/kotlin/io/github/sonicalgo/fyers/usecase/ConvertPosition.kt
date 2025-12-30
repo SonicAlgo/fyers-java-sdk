@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.common.PositionSide
 import io.github.sonicalgo.fyers.common.ProductType
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 
 /** Converts a position between product types via API. */
 @JvmSynthetic
@@ -23,12 +24,12 @@ internal fun executeConvertPosition(apiClient: ApiClient, params: ConvertPositio
  * Request parameters for converting a position from one product type to another.
  * Conversion is only allowed during market hours.
  *
- * @property symbol Symbol in FYERS format (Mandatory)
- * @property overnight 0 for intraday conversion, 1 for overnight (Mandatory)
- * @property positionSide Position side: LONG or SHORT (Mandatory)
- * @property convertQty The quantity to convert (Mandatory)
- * @property convertFrom Source product type: CNC, INTRADAY, MARGIN (Mandatory)
- * @property convertTo Target product type: CNC, INTRADAY, MARGIN (Mandatory)
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ"). Use [Symbol] utility to build symbols.
+ * @property overnight 0 for intraday conversion, 1 for overnight
+ * @property positionSide Position side: LONG or SHORT
+ * @property convertQty The quantity to convert
+ * @property convertFrom Source product type: CNC, INTRADAY, MARGIN
+ * @property convertTo Target product type: CNC, INTRADAY, MARGIN
  */
 @GenerateBuilder
 data class ConvertPositionParams(

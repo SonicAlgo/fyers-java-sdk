@@ -24,14 +24,14 @@ internal fun executePlaceMultiLegOrder(apiClient: ApiClient, params: PlaceMultiL
 
 /**
  * Request parameters for placing a multi-leg order (2 or 3 legs).
- * Note: All symbols must be related to the same underlying and belong to same stream group.
+ * All symbols must be related to the same underlying and belong to same stream group.
  *
  * @property orderTag Optional tag to assign to the order
- * @property productType Product type: INTRADAY or MARGIN (Mandatory)
- * @property offlineOrder false when market is open, true for AMO (Mandatory)
- * @property orderType Order type: TWO_LEG for 2 legs, THREE_LEG for 3 legs (Mandatory)
- * @property validity Order validity: IOC (Immediate or Cancel) (Mandatory)
- * @property legs The multi-leg order legs object containing leg1, leg2, and optionally leg3 (Mandatory)
+ * @property productType Product type: INTRADAY or MARGIN
+ * @property offlineOrder false when market is open, true for AMO (default: false)
+ * @property orderType Order type: TWO_LEG for 2 legs, THREE_LEG for 3 legs
+ * @property validity Order validity: IOC (Immediate or Cancel)
+ * @property legs The multi-leg order legs containing leg1, leg2, and optionally leg3
  */
 @GenerateBuilder
 data class PlaceMultiLegOrderParams(
@@ -57,9 +57,9 @@ data class PlaceMultiLegOrderParams(
 /**
  * Container for multi-leg order legs.
  *
- * @property leg1 First leg of the multi-leg order (Mandatory)
- * @property leg2 Second leg of the multi-leg order (Mandatory)
- * @property leg3 Third leg of the multi-leg order (Required for 3L orders)
+ * @property leg1 First leg of the multi-leg order
+ * @property leg2 Second leg of the multi-leg order
+ * @property leg3 Third leg (required for THREE_LEG orders)
  */
 @GenerateBuilder
 data class MultiLegOrderLegs(
@@ -77,10 +77,10 @@ data class MultiLegOrderLegs(
  * Individual leg of a multi-leg order.
  *
  * @property symbol Symbol in FYERS format
- * @property qty The quantity - should be in multiples of lot size for derivatives (Mandatory)
- * @property side Order side: BUY or SELL (Mandatory)
- * @property type Order type: LIMIT (Mandatory)
- * @property limitPrice Limit price for the order (Mandatory)
+ * @property qty The quantity - should be in multiples of lot size for derivatives
+ * @property side Order side: BUY or SELL
+ * @property type Order type: LIMIT
+ * @property limitPrice Limit price for the order
  */
 @GenerateBuilder
 data class MultiLegOrderLeg(

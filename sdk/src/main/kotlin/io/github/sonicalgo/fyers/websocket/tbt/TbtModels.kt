@@ -1,12 +1,14 @@
 package io.github.sonicalgo.fyers.websocket.tbt
 
+import io.github.sonicalgo.fyers.websocket.marketFeed.MarketFeedClient
+
 /**
  * TBT (Tick-by-Tick) WebSocket data models.
  *
  * These models represent real-time market data updates from the TBT WebSocket feed
  * which provides 50-level market depth using protobuf protocol.
  *
- * Note: Use [HsmDataClient] for LTP, OHLC, and general quotes. TBT should only be
+ * Note: Use [MarketFeedClient] for LTP, OHLC, and general quotes. TBT should only be
  * used when you specifically need 50-level depth data.
  */
 

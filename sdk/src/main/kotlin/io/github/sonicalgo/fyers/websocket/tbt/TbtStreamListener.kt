@@ -1,26 +1,30 @@
 package io.github.sonicalgo.fyers.websocket.tbt
 
+import io.github.sonicalgo.fyers.websocket.marketFeed.MarketFeedClient
+
 /**
  * Listener for TBT (Tick-by-Tick) WebSocket market data updates.
  *
  * TBT provides 50-level market depth via protobuf protocol. For LTP, OHLC, and general
- * quotes, use [HsmDataClient] instead - TBT is specialized for deep order book analysis.
+ * quotes, use [MarketFeedClient] instead - TBT is specialized for deep order book analysis.
  *
- * All callback methods have default empty implementations.
+ * **Required callbacks:** [onConnected], [onDisconnected], [onError]
  *
  * **Kotlin Example:**
  * ```kotlin
  * val client = fyers.createTbtStreamClient()
  * client.addListener(object : TbtStreamListener {
  *     override fun onConnected() {
- *         client.subscribe(listOf("NSE:SBIN-EQ"))
+ *         client.subscribe(listOf(NSE.equity("SBIN")))
  *     }
  *     override fun onDepthUpdate(update: WsDepthUpdate) {
- *         println("${update.symbol}: ${update.bids.size} bids, ${update.asks.size} asks")
+ *         println("${update.symbol}: ${update.bids.size} bids")
  *     }
+ *     override fun onDisconnected(code: Int, reason: String) { }
  *     override fun onError(error: Throwable) {
  *         error.printStackTrace()
  *     }
+ *     // Other optional callbacks: onSymbolUpdate(), onReconnecting(), onReconnected()
  * })
  * client.connect()
  * ```
@@ -31,7 +35,7 @@ package io.github.sonicalgo.fyers.websocket.tbt
  * client.addListener(new TbtStreamListener() {
  *     @Override
  *     public void onConnected() {
- *         client.subscribe(Arrays.asList("NSE:SBIN-EQ"));
+ *         client.subscribe(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN")));
  *     }
  *     @Override
  *     public void onDepthUpdate(WsDepthUpdate update) {
@@ -40,7 +44,10 @@ package io.github.sonicalgo.fyers.websocket.tbt
  *     @Override
  *     public void onDisconnected(int code, String reason) { }
  *     @Override
- *     public void onError(Throwable error) { error.printStackTrace(); }
+ *     public void onError(Throwable error) {
+ *         error.printStackTrace();
+ *     }
+ *     // Other optional callbacks: onSymbolUpdate(), onReconnecting(), onReconnected()
  * });
  * client.connect();
  * ```
@@ -52,7 +59,7 @@ interface TbtStreamListener {
      *
      * This is the appropriate place to subscribe to symbols.
      */
-    fun onConnected() {}
+    fun onConnected()
 
     /**
      * Called when WebSocket connection is closed.
@@ -60,7 +67,7 @@ interface TbtStreamListener {
      * @param code WebSocket close code
      * @param reason Close reason message
      */
-    fun onDisconnected(code: Int, reason: String) {}
+    fun onDisconnected(code: Int, reason: String)
 
     /**
      * Called when a symbol update is received.
@@ -83,7 +90,7 @@ interface TbtStreamListener {
      *
      * @param error The error that occurred
      */
-    fun onError(error: Throwable) {}
+    fun onError(error: Throwable)
 
     /**
      * Called when the client is attempting to reconnect.

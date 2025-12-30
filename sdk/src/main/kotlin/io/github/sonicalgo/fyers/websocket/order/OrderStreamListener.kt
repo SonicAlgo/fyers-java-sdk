@@ -6,24 +6,23 @@ package io.github.sonicalgo.fyers.websocket.order
  * Receives real-time order, trade, and position updates. The client automatically
  * subscribes to all update types on connection - no manual subscription required.
  *
- * All callback methods have default empty implementations.
+ * **Required callbacks:** [onConnected], [onDisconnected], [onError]
  *
  * **Kotlin Example:**
  * ```kotlin
  * val client = fyers.createOrderStreamClient()
  * client.addListener(object : OrderStreamListener {
  *     override fun onConnected() {
- *         println("Connected to order stream!")
+ *         println("Connected!")
  *     }
  *     override fun onOrderUpdate(order: WsOrderUpdate) {
- *         println("Order ${order.id}: ${order.symbol} - Status: ${order.status}")
+ *         println("Order: ${order.id} - ${order.status}")
  *     }
- *     override fun onTradeUpdate(trade: WsTradeUpdate) {
- *         println("Trade: ${trade.tradedQty}@${trade.tradePrice}")
- *     }
+ *     override fun onDisconnected(code: Int, reason: String) { }
  *     override fun onError(error: Throwable) {
  *         error.printStackTrace()
  *     }
+ *     // Other optional callbacks: onTradeUpdate(), onPositionUpdate(), onEdisUpdate(), etc.
  * })
  * client.connect()
  * ```
@@ -41,13 +40,12 @@ package io.github.sonicalgo.fyers.websocket.order
  *         System.out.println("Order: " + order.getId() + " - " + order.getStatus());
  *     }
  *     @Override
- *     public void onTradeUpdate(WsTradeUpdate trade) {
- *         System.out.println("Trade: " + trade.getTradedQty() + "@" + trade.getTradePrice());
- *     }
- *     @Override
  *     public void onDisconnected(int code, String reason) { }
  *     @Override
- *     public void onError(Throwable error) { error.printStackTrace(); }
+ *     public void onError(Throwable error) {
+ *         error.printStackTrace();
+ *     }
+ *     // Other optional callbacks: onTradeUpdate(), onPositionUpdate(), onEdisUpdate(), etc.
  * });
  * client.connect();
  * ```
@@ -59,7 +57,7 @@ interface OrderStreamListener {
      *
      * The client auto-subscribes to orders, trades, positions, and eDIS updates.
      */
-    fun onConnected() {}
+    fun onConnected()
 
     /**
      * Called when WebSocket connection is closed.
@@ -67,7 +65,7 @@ interface OrderStreamListener {
      * @param code WebSocket close code
      * @param reason Close reason message
      */
-    fun onDisconnected(code: Int, reason: String) {}
+    fun onDisconnected(code: Int, reason: String)
 
     /**
      * Called when an order update is received.
@@ -119,7 +117,7 @@ interface OrderStreamListener {
      *
      * @param error The error that occurred
      */
-    fun onError(error: Throwable) {}
+    fun onError(error: Throwable)
 
     /**
      * Called when the client is attempting to reconnect.

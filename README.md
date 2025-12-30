@@ -10,12 +10,12 @@ Unofficial Kotlin/Java SDK for the [Fyers](https://fyers.in) trading platform. S
 
 **Gradle (Kotlin DSL)**
 ```kotlin
-implementation("io.github.sonicalgo:fyers-java-sdk:1.1.0")
+implementation("io.github.sonicalgo:fyers-java-sdk:1.2.0")
 ```
 
 **Gradle (Groovy)**
 ```groovy
-implementation 'io.github.sonicalgo:fyers-java-sdk:1.1.0'
+implementation 'io.github.sonicalgo:fyers-java-sdk:1.2.0'
 ```
 
 **Maven**
@@ -23,7 +23,7 @@ implementation 'io.github.sonicalgo:fyers-java-sdk:1.1.0'
 <dependency>
     <groupId>io.github.sonicalgo</groupId>
     <artifactId>fyers-java-sdk</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 
@@ -146,7 +146,7 @@ public class Main {
 | **Type-Safe API** | Strongly typed enums prevent invalid parameters at compile time |
 | **Complete Trading Stack** | 50+ REST methods: orders, positions, holdings, market data, GTT, eDIS |
 | **Built-in TOTP** | Automatic login with no external authenticator dependencies |
-| **3 WebSocket Protocols** | HSM (quotes), TBT (50-depth), Order stream - pick what you need |
+| **2 WebSocket Protocols** | HSM (quotes, 5-depth), Order stream - pick what you need |
 | **Batch Operations** | Place/modify/cancel up to 10 orders in a single API call |
 | **Bandwidth Optimization** | LITE mode for market data (4 fields vs 20+) |
 | **Thread-Safe** | HTTP client and WebSocket clients safe for concurrent use |
@@ -169,7 +169,6 @@ public class Main {
 | Client | Protocol | Best For |
 |--------|----------|----------|
 | `MarketFeedClient` | Binary HSM | Quotes, LTP, OHLC, 5-depth **(RECOMMENDED)** |
-| `TbtStreamClient` | Protobuf | 50-level market depth only |
 | `OrderStreamClient` | JSON | Order/trade/position updates |
 
 ### Authentication
@@ -483,10 +482,22 @@ fyers.cancelOrder(orderId)
 ```kotlin
 // Place multiple orders (max 10) using DSL
 val results = fyers.placeMultiOrder(listOf(
-    PlaceOrderParams { symbol = NSE.equity("SBIN"); qty = 10; type = OrderType.MARKET
-        side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY },
-    PlaceOrderParams { symbol = NSE.equity("HDFCBANK"); qty = 5; type = OrderType.MARKET
-        side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY }
+    PlaceOrderParams {
+        symbol = NSE.equity("SBIN")
+        qty = 10
+        type = OrderType.MARKET
+        side = OrderSide.BUY
+        productType = ProductType.INTRADAY
+        validity = OrderValidity.DAY
+    },
+    PlaceOrderParams {
+        symbol = NSE.equity("HDFCBANK")
+        qty = 5
+        type = OrderType.MARKET
+        side = OrderSide.BUY
+        productType = ProductType.INTRADAY
+        validity = OrderValidity.DAY
+    }
 ))
 results.forEach { result ->
     if (result.isSuccess) println("Order placed: ${result.body?.id}")
@@ -495,8 +506,16 @@ results.forEach { result ->
 
 // Modify multiple orders
 val modifyResults = fyers.modifyMultiOrder(listOf(
-    ModifyOrderParams { id = "order1"; type = OrderType.LIMIT; limitPrice = 100.0 },
-    ModifyOrderParams { id = "order2"; type = OrderType.LIMIT; limitPrice = 200.0 }
+    ModifyOrderParams {
+        id = "order1"
+        type = OrderType.LIMIT
+        limitPrice = 100.0
+    },
+    ModifyOrderParams {
+        id = "order2"
+        type = OrderType.LIMIT
+        limitPrice = 200.0
+    }
 ))
 
 // Cancel multiple orders
@@ -540,10 +559,18 @@ PlaceMultiLegOrderParams params = new PlaceMultiLegOrderParamsBuilder()
     .legs(new MultiLegOrderLegsBuilder()
         .leg1(new MultiLegOrderLegBuilder()
             .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322500CE"))
-            .qty(50).side(OrderSide.BUY).type(OrderType.LIMIT).limitPrice(100.0).build())
+            .qty(50)
+            .side(OrderSide.BUY)
+            .type(OrderType.LIMIT)
+            .limitPrice(100.0)
+            .build())
         .leg2(new MultiLegOrderLegBuilder()
             .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322600CE"))
-            .qty(50).side(OrderSide.SELL).type(OrderType.LIMIT).limitPrice(80.0).build())
+            .qty(50)
+            .side(OrderSide.SELL)
+            .type(OrderType.LIMIT)
+            .limitPrice(80.0)
+            .build())
         .build())
     .build();
 
@@ -585,7 +612,11 @@ val placeParams = PlaceGttOrderParams {
     side = OrderSide.BUY
     productType = ProductType.CNC
     orderInfo = GttOrderInfo {
-        leg1 = GttOrderLeg { price = 605.0; triggerPrice = 600.0; qty = 10 }
+        leg1 = GttOrderLeg {
+            price = 605.0
+            triggerPrice = 600.0
+            qty = 10
+        }
     }
 }
 val gttId = fyers.placeGttOrder(placeParams)
@@ -597,7 +628,11 @@ val gttOrders = fyers.getGttOrders()
 val modifyParams = ModifyGttOrderParams {
     id = gttId
     orderInfo = GttOrderInfo {
-        leg1 = GttOrderLeg { price = 610.0; triggerPrice = 605.0; qty = 15 }
+        leg1 = GttOrderLeg {
+            price = 610.0
+            triggerPrice = 605.0
+            qty = 15
+        }
     }
 }
 fyers.modifyGttOrder(modifyParams)
@@ -614,7 +649,11 @@ PlaceGttOrderParams placeParams = new PlaceGttOrderParamsBuilder()
     .side(OrderSide.BUY)
     .productType(ProductType.CNC)
     .orderInfo(new GttOrderInfoBuilder()
-        .leg1(new GttOrderLegBuilder().price(605.0).triggerPrice(600.0).qty(10).build())
+        .leg1(new GttOrderLegBuilder()
+            .price(605.0)
+            .triggerPrice(600.0)
+            .qty(10)
+            .build())
         .build())
     .build();
 
@@ -624,7 +663,11 @@ String gttId = fyers.placeGttOrder(placeParams);
 ModifyGttOrderParams modifyParams = new ModifyGttOrderParamsBuilder()
     .id(gttId)
     .orderInfo(new GttOrderInfoBuilder()
-        .leg1(new GttOrderLegBuilder().price(610.0).triggerPrice(605.0).qty(15).build())
+        .leg1(new GttOrderLegBuilder()
+            .price(610.0)
+            .triggerPrice(605.0)
+            .qty(15)
+            .build())
         .build())
     .build();
 
@@ -792,7 +835,10 @@ println("New order margin: ${multiMargin.newOrderMargin}")
 // SPAN margin calculation
 SpanMarginItem spanItem = new SpanMarginItemBuilder()
     .symbol(Symbol.option(Exchange.NSE, "NIFTY25JAN2322500CE"))
-    .qty(50).side(OrderSide.BUY).type(OrderType.MARKET).productType(ProductType.INTRADAY)
+    .qty(50)
+    .side(OrderSide.BUY)
+    .type(OrderType.MARKET)
+    .productType(ProductType.INTRADAY)
     .build();
 
 SpanMarginData marginData = fyers.getSpanMargin(List.of(spanItem));
@@ -800,7 +846,10 @@ SpanMarginData marginData = fyers.getSpanMargin(List.of(spanItem));
 // Multi-order margin calculation
 MultiOrderMarginItem marginItem = new MultiOrderMarginItemBuilder()
     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
-    .qty(100).side(OrderSide.BUY).type(OrderType.MARKET).productType(ProductType.CNC)
+    .qty(100)
+    .side(OrderSide.BUY)
+    .type(OrderType.MARKET)
+    .productType(ProductType.CNC)
     .build();
 
 MultiOrderMarginData multiMargin = fyers.getMultiOrderMargin(List.of(marginItem));
@@ -817,7 +866,7 @@ fyers.generateTpin()
 val details = fyers.getEdisDetails()
 
 // Initiate EDIS transaction
-val record = EdisRecord { isinCode = "INE062A01020"; qty = "10"; symbol = "NSE:SAIL-EQ" }
+val record = EdisRecord { isinCode = "INE062A01020"; qty = "10"; symbol = NSE.equity("SAIL") }
 val cdslForm = fyers.initiateEdis(listOf(record))
 
 // Inquire EDIS status
@@ -838,19 +887,17 @@ String cdslForm = fyers.initiateEdis(List.of(record));
 
 ## WebSocket Streaming
 
-The SDK provides three WebSocket clients for real-time data:
+The SDK provides two WebSocket clients for real-time data:
 
 | Client | Protocol | Use Case |
 |--------|----------|----------|
 | **MarketFeedClient** | Binary HSM | LTP, quotes, 5-level depth **(RECOMMENDED)** |
-| **TbtStreamClient** | Protobuf TBT | 50-level depth only |
 | **OrderStreamClient** | JSON | Orders, trades, positions |
 
 ### Which Client Should I Use?
 
 - **For real-time quotes, LTP, OHLC** → Use `MarketFeedClient` (most efficient)
 - **For 5-level market depth** → Use `MarketFeedClient` with `DataType.DEPTH`
-- **For 50-level market depth** → Use `TbtStreamClient` (only when you need all 50 levels)
 - **For order/trade/position updates** → Use `OrderStreamClient` (auto-subscribes on connect)
 
 > **Tip:** `MarketFeedClient` supports two modes:
@@ -874,11 +921,11 @@ marketFeedClient.addListener(object : MarketFeedListener {
     override fun onConnected() {
         println("Connected!")
         // Subscribe to quote updates (LTP, OHLC, volume, bid/ask) - QUOTE is default
-        marketFeedClient.subscribe(listOf("NSE:SBIN-EQ", "NSE:HDFCBANK-EQ"))
+        marketFeedClient.subscribe(listOf(NSE.equity("SBIN"), NSE.equity("HDFCBANK")))
         // Subscribe to 5-level depth
-        marketFeedClient.subscribe(listOf("NSE:SBIN-EQ"), DataType.DEPTH)
+        marketFeedClient.subscribe(listOf(NSE.equity("SBIN")), DataType.DEPTH)
         // Subscribe to index (use quotes for index symbols)
-        marketFeedClient.subscribe(listOf("NSE:NIFTY50-INDEX"))
+        marketFeedClient.subscribe(listOf(NSE.index("NIFTY50")))
     }
 
     override fun onDisconnected(code: Int, reason: String) {
@@ -912,7 +959,7 @@ val liteClient = fyers.createMarketFeedClient()
 liteClient.addListener(object : MarketFeedListener {
     override fun onConnected() {
         liteClient.setMode(DataMode.LITE)  // Switch to LITE mode
-        liteClient.subscribe(listOf("NSE:SBIN-EQ"))
+        liteClient.subscribe(listOf(NSE.equity("SBIN")))
     }
 
     override fun onLiteQuoteUpdate(update: LiteQuoteUpdate) {
@@ -947,46 +994,6 @@ liteClient.connect()
 | `onLiteIndexUpdate(LiteIndexUpdate)` | LITE | 4 fields (symbol, ltp, change, changePercent) |
 | `onDepthUpdate(MarketDepthUpdate)` | Both | 5-level bid/ask depth |
 
-### TBT Stream (50-Level Depth)
-
-Use the TBT client **only** when you need 50-level depth. For quotes and 5-level depth, use HSM instead.
-
-```kotlin
-val tbtClient = fyers.createTbtStreamClient(
-    maxReconnectAttempts = 5,
-    autoReconnectEnabled = true,
-    autoResubscribeEnabled = true
-)
-
-tbtClient.addListener(object : TbtStreamListener {
-    override fun onConnected() {
-        println("Connected!")
-        // Subscribe to 50-level depth
-        tbtClient.subscribe(listOf("NSE:SBIN-EQ", "NSE:HDFCBANK-EQ"))
-    }
-
-    override fun onDisconnected(code: Int, reason: String) {
-        println("Disconnected: $reason")
-    }
-
-    override fun onSymbolUpdate(update: WsSymbolUpdate) {
-        println("${update.symbol}: LTP=${update.ltp}")
-    }
-
-    override fun onDepthUpdate(update: WsDepthUpdate) {
-        println("Depth: ${update.symbol} - ${update.bids.size} bid levels")
-    }
-
-    override fun onError(error: Throwable) {
-        error.printStackTrace()
-    }
-})
-tbtClient.connect()
-
-// Cleanup
-tbtClient.close()
-```
-
 ### Order Stream
 
 The Order Stream client auto-subscribes to all update types on connect:
@@ -998,7 +1005,7 @@ val orderClient = fyers.createOrderStreamClient(
 )
 
 // Auto-subscribes to all updates (orders, trades, positions, eDIS)
-// Override only the callbacks you need - all have default empty implementations
+// Required callbacks: onConnected, onDisconnected, onError
 orderClient.addListener(object : OrderStreamListener {
     override fun onConnected() {
         println("Connected!")
@@ -1008,18 +1015,6 @@ orderClient.addListener(object : OrderStreamListener {
         println("Order: ${order.id} - Status: ${order.status}")
     }
 
-    override fun onTradeUpdate(trade: WsTradeUpdate) {
-        println("Trade: ${trade.symbol} - ${trade.tradedQty}@${trade.tradePrice}")
-    }
-
-    override fun onPositionUpdate(position: WsPositionUpdate) {
-        println("Position: ${position.symbol} - P&L: ${position.pl}")
-    }
-
-    override fun onEdisUpdate(edis: WsEdisUpdate) {
-        println("eDIS: ${edis.transactionId} - ${edis.status}")
-    }
-
     override fun onDisconnected(code: Int, reason: String) {
         println("Disconnected: $reason")
     }
@@ -1027,6 +1022,7 @@ orderClient.addListener(object : OrderStreamListener {
     override fun onError(error: Throwable) {
         error.printStackTrace()
     }
+    // Other optional callbacks: onTradeUpdate(), onPositionUpdate(), onEdisUpdate(), etc.
 })
 orderClient.connect()
 
@@ -1090,19 +1086,19 @@ try {
 
 **Recommended:** Use symbol builder instead of raw strings.
 
+**Kotlin:**
 ```kotlin
-// Kotlin
-import io.github.sonicalgo.fyers.util.Symbol
 import io.github.sonicalgo.fyers.common.Exchange.*
+import io.github.sonicalgo.fyers.util.*
 
-Symbol.equity(NSE, "SBIN")               // "NSE:SBIN-EQ"
-Symbol.index(NSE, "NIFTY50")             // "NSE:NIFTY50-INDEX"
-Symbol.future(NSE, "NIFTY25JANFUT")      // "NSE:NIFTY25JANFUT"
-Symbol.option(NSE, "NIFTY25JAN2322500PE")   // "NSE:NIFTY25JAN2322500PE"
+NSE.equity("SBIN")               // "NSE:SBIN-EQ"
+NSE.index("NIFTY50")             // "NSE:NIFTY50-INDEX"
+NSE.future("NIFTY25JANFUT")      // "NSE:NIFTY25JANFUT"
+NSE.option("NIFTY25JAN2322500PE")   // "NSE:NIFTY25JAN2322500PE"
 ```
 
+**Java:**
 ```java
-// Java
 import io.github.sonicalgo.fyers.util.Symbol;
 import io.github.sonicalgo.fyers.common.Exchange;
 
@@ -1118,8 +1114,6 @@ Symbol.option(Exchange.NSE, "NIFTY25JAN2322500PE");   // "NSE:NIFTY25JAN2322500P
 | `index()` | `-INDEX` | `NSE:NIFTY50-INDEX` |
 | `future()` | none | `NSE:NIFTY25JANFUT` |
 | `option()` | none | `NSE:NIFTY25JAN2322500PE` |
-
-**Note:** Kotlin also supports extension functions: `NSE.equity("SBIN")`
 
 ## Requirements
 

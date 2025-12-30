@@ -1,40 +1,32 @@
 package io.github.sonicalgo.fyers.websocket.marketFeed
 
+import io.github.sonicalgo.fyers.config.FyersWebSocketConfig
+
 /**
  * Listener for Market Feed WebSocket market data updates.
  *
- * All callback methods have default empty implementations, allowing you to override
- * only the events you're interested in. Callbacks are invoked on the WebSocket thread;
- * perform heavy processing asynchronously.
+ * Callbacks are invoked on the WebSocket thread; perform heavy processing asynchronously.
  *
- * **Kotlin Example (FULL mode - default):**
+ * **Required callbacks:** [onConnected], [onDisconnected], [onError]
+ *
+ * **Kotlin Example:**
  * ```kotlin
  * val client = fyers.createMarketFeedClient()
  * client.addListener(object : MarketFeedListener {
  *     override fun onConnected() {
- *         client.subscribe(listOf("NSE:SBIN-EQ", "NSE:HDFCBANK-EQ"))
+ *         client.subscribe(listOf(NSE.equity("SBIN"), NSE.equity("HDFCBANK")))
  *     }
  *     override fun onFullQuoteUpdate(update: MarketQuoteUpdate) {
- *         println("${update.symbol}: LTP=${update.ltp}, Vol=${update.volume}")
+ *         println("${update.symbol}: LTP=${update.ltp}")
  *     }
+ *     override fun onDepthUpdate(update: MarketDepthUpdate) {
+ *         println("${update.symbol}: ${update.bids.size} bid levels")
+ *     }
+ *     override fun onDisconnected(code: Int, reason: String) { }
  *     override fun onError(error: Throwable) {
  *         error.printStackTrace()
  *     }
- * })
- * client.connect()
- * ```
- *
- * **Kotlin Example (LITE mode - minimal bandwidth):**
- * ```kotlin
- * val client = fyers.createMarketFeedClient()
- * client.addListener(object : MarketFeedListener {
- *     override fun onConnected() {
- *         client.setMode(DataMode.LITE)
- *         client.subscribe(listOf("NSE:SBIN-EQ"))
- *     }
- *     override fun onLiteQuoteUpdate(update: LiteQuoteUpdate) {
- *         println("${update.symbol}: LTP=${update.ltp}, Change=${update.changePercent}%")
- *     }
+ *     // Other optional callbacks: onFullIndexUpdate(), onLiteQuoteUpdate(), onLiteIndexUpdate(), etc.
  * })
  * client.connect()
  * ```
@@ -45,16 +37,23 @@ package io.github.sonicalgo.fyers.websocket.marketFeed
  * client.addListener(new MarketFeedListener() {
  *     @Override
  *     public void onConnected() {
- *         client.subscribe(Arrays.asList("NSE:SBIN-EQ"));
+ *         client.subscribe(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN")));
  *     }
  *     @Override
  *     public void onFullQuoteUpdate(MarketQuoteUpdate update) {
  *         System.out.println(update.getSymbol() + ": " + update.getLtp());
  *     }
  *     @Override
+ *     public void onDepthUpdate(MarketDepthUpdate update) {
+ *         System.out.println(update.getSymbol() + ": " + update.getBids().size() + " bid levels");
+ *     }
+ *     @Override
  *     public void onDisconnected(int code, String reason) { }
  *     @Override
- *     public void onError(Throwable error) { error.printStackTrace(); }
+ *     public void onError(Throwable error) {
+ *         error.printStackTrace();
+ *     }
+ *     // Other optional callbacks: onFullIndexUpdate(), onLiteQuoteUpdate(), onLiteIndexUpdate(), etc.
  * });
  * client.connect();
  * ```
@@ -66,7 +65,7 @@ interface MarketFeedListener {
      *
      * This is the appropriate place to subscribe to symbols.
      */
-    fun onConnected() {}
+    fun onConnected()
 
     /**
      * Called when WebSocket connection is closed.
@@ -74,7 +73,7 @@ interface MarketFeedListener {
      * @param code WebSocket close code
      * @param reason Close reason message
      */
-    fun onDisconnected(code: Int, reason: String) {}
+    fun onDisconnected(code: Int, reason: String)
 
     /**
      * Called when a full quote update is received (FULL mode).
@@ -132,7 +131,7 @@ interface MarketFeedListener {
      *
      * @param error The error that occurred
      */
-    fun onError(error: Throwable) {}
+    fun onError(error: Throwable)
 
     /**
      * Called when the client is attempting to reconnect.
@@ -145,7 +144,7 @@ interface MarketFeedListener {
     /**
      * Called when reconnection succeeds.
      *
-     * If [autoResubscribeEnabled] is true, subscriptions will be automatically restored.
+     * If [FyersWebSocketConfig.autoResubscribeEnabled] is true, subscriptions will be automatically restored.
      */
     fun onReconnected() {}
 }

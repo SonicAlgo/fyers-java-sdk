@@ -1,13 +1,13 @@
 package io.github.sonicalgo.fyers.usecase
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import io.github.sonicalgo.core.util.TotpUtil
 import io.github.sonicalgo.fyers.common.TokenData
 import io.github.sonicalgo.fyers.common.VerifyPinWrapperResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConfig
 import io.github.sonicalgo.fyers.config.FyersConstants
 import io.github.sonicalgo.fyers.exception.FyersApiException
-import io.github.sonicalgo.fyers.util.TotpUtil
 import java.util.*
 
 // Performs automatic/programmatic login without browser redirection

@@ -58,7 +58,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  *
  * ```kotlin
  * val params = PlaceOrderParams {
- *     symbol = "NSE:SBIN-EQ"
+ *     symbol = NSE.equity("SBIN")  // Use Symbol utility for type-safe symbols
  *     qty = 1
  *     type = OrderType.MARKET
  *     side = OrderSide.BUY
@@ -75,7 +75,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * val tbtClient = fyers.createTbtStreamClient()
  * tbtClient.addListener(object : TbtStreamListener {
  *     override fun onConnected() {
- *         tbtClient.subscribe(listOf("NSE:SBIN-EQ"))
+ *         tbtClient.subscribe(listOf(NSE.equity("SBIN")))
  *     }
  *     override fun onSymbolUpdate(update: WsSymbolUpdate) {
  *         println("${update.symbol}: LTP=${update.ltp}")
@@ -162,12 +162,23 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * Redirect the user to this URL to begin the authorization process.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val authUrl = fyers.getAuthorizationUrl(
      *     redirectUri = "https://yourapp.com/callback",
      *     state = "random-state-for-csrf-protection"
      * )
+     * // Redirect user to authUrl
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * String authUrl = fyers.getAuthorizationUrl(
+     *     "https://yourapp.com/callback",
+     *     "random-state-for-csrf-protection",
+     *     "code",
+     *     "openid"
+     * );
      * // Redirect user to authUrl
      * ```
      *
@@ -189,13 +200,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Exchanges an authorization code for access token.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val tokenData = fyers.validateAuthCode(
      *     appSecret = "your-app-secret",
      *     code = "authorization-code"
      * )
      * fyers.setAccessToken(tokenData.accessToken!!)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * TokenData tokenData = fyers.validateAuthCode("your-app-secret", "authorization-code");
+     * fyers.setAccessToken(tokenData.getAccessToken());
      * ```
      *
      * @param appSecret The application secret (from Fyers dashboard)
@@ -210,7 +227,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Refreshes access token using refresh token.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val newAccessToken = fyers.validateRefreshToken(
      *     appSecret = "your-app-secret",
@@ -218,6 +235,16 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *     pin = "1234"
      * )
      * fyers.setAccessToken(newAccessToken)
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * String newAccessToken = fyers.validateRefreshToken(
+     *     "your-app-secret",
+     *     "your-refresh-token",
+     *     "1234"
+     * );
+     * fyers.setAccessToken(newAccessToken);
      * ```
      *
      * @param appSecret The application secret (from Fyers dashboard)
@@ -233,9 +260,14 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Logs out the user and invalidates the current session.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * fyers.logout()
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * fyers.logout();
      * ```
      *
      * @throws FyersApiException if API call fails
@@ -294,11 +326,18 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets the user profile information.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val profile = fyers.getProfile()
      * println("Name: ${profile.name}")
      * println("Email: ${profile.emailId}")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * ProfileData profile = fyers.getProfile();
+     * System.out.println("Name: " + profile.getName());
+     * System.out.println("Email: " + profile.getEmailId());
      * ```
      *
      * @return [ProfileData] containing user profile information
@@ -310,11 +349,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets the user's fund/margin information.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val funds = fyers.getFunds()
      * funds.forEach { fund ->
      *     println("${fund.title}: ${fund.equityAmount}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<FundItem> funds = fyers.getFunds();
+     * for (FundItem fund : funds) {
+     *     System.out.println(fund.getTitle() + ": " + fund.getEquityAmount());
      * }
      * ```
      *
@@ -332,7 +379,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val params = PlaceOrderParams {
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     qty = 1
      *     type = OrderType.MARKET
      *     side = OrderSide.BUY
@@ -345,7 +392,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Java:**
      * ```java
      * PlaceOrderParams params = new PlaceOrderParamsBuilder()
-     *     .symbol("NSE:SBIN-EQ")
+     *     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
      *     .qty(1)
      *     .type(OrderType.MARKET)
      *     .side(OrderSide.BUY)
@@ -370,8 +417,22 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val orders = listOf(
-     *     PlaceOrderParams { symbol = "NSE:SBIN-EQ"; qty = 1; type = OrderType.MARKET; side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY },
-     *     PlaceOrderParams { symbol = "NSE:RELIANCE-EQ"; qty = 2; type = OrderType.MARKET; side = OrderSide.BUY; productType = ProductType.INTRADAY; validity = OrderValidity.DAY }
+     *     PlaceOrderParams {
+     *         symbol = NSE.equity("SBIN")
+     *         qty = 1
+     *         type = OrderType.MARKET
+     *         side = OrderSide.BUY
+     *         productType = ProductType.INTRADAY
+     *         validity = OrderValidity.DAY
+     *     },
+     *     PlaceOrderParams {
+     *         symbol = NSE.equity("RELIANCE")
+     *         qty = 2
+     *         type = OrderType.MARKET
+     *         side = OrderSide.BUY
+     *         productType = ProductType.INTRADAY
+     *         validity = OrderValidity.DAY
+     *     }
      * )
      * val results = fyers.placeMultiOrder(orders)
      * ```
@@ -379,8 +440,22 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Java:**
      * ```java
      * List<PlaceOrderParams> orders = Arrays.asList(
-     *     new PlaceOrderParamsBuilder().symbol("NSE:SBIN-EQ").qty(1).type(OrderType.MARKET).side(OrderSide.BUY).productType(ProductType.INTRADAY).validity(OrderValidity.DAY).build(),
-     *     new PlaceOrderParamsBuilder().symbol("NSE:RELIANCE-EQ").qty(2).type(OrderType.MARKET).side(OrderSide.BUY).productType(ProductType.INTRADAY).validity(OrderValidity.DAY).build()
+     *     new PlaceOrderParamsBuilder()
+     *         .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+     *         .qty(1)
+     *         .type(OrderType.MARKET)
+     *         .side(OrderSide.BUY)
+     *         .productType(ProductType.INTRADAY)
+     *         .validity(OrderValidity.DAY)
+     *         .build(),
+     *     new PlaceOrderParamsBuilder()
+     *         .symbol(Symbol.equity(Exchange.NSE, "RELIANCE"))
+     *         .qty(2)
+     *         .type(OrderType.MARKET)
+     *         .side(OrderSide.BUY)
+     *         .productType(ProductType.INTRADAY)
+     *         .validity(OrderValidity.DAY)
+     *         .build()
      * );
      *
      * List<MultiOrderResult> results = fyers.placeMultiOrder(orders);
@@ -403,9 +478,21 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *     productType = ProductType.INTRADAY
      *     orderType = MultiLegOrderType.TWO_LEG
      *     legs = MultiLegOrderLegs {
-     *         leg1 = MultiLegOrderLeg { symbol = "NSE:NIFTY24JUN22500CE"; side = OrderSide.BUY; qty = 50; type = OrderType.LIMIT; limitPrice = 100.0 }
-     *         leg2 = MultiLegOrderLeg { symbol = "NSE:NIFTY24JUN22500PE"; side = OrderSide.SELL; qty = 50; type = OrderType.LIMIT; limitPrice = 100.0 }
-     *     }
+     *         leg1 = MultiLegOrderLeg {
+     *             symbol = NSE.option("NIFTY24JUN22500CE")
+     *             side = OrderSide.BUY
+     *             qty = 50
+     *             type = OrderType.LIMIT
+     *             limitPrice = 100.0
+     *         }
+     *         leg2 = MultiLegOrderLeg {
+     *             symbol = NSE.option("NIFTY24JUN22500PE")
+     *             side = OrderSide.SELL
+     *             qty = 50
+     *             type = OrderType.LIMIT
+     *             limitPrice = 100.0
+     *         }
+ *     }
      * }
      * val orderId = fyers.placeMultiLegOrder(params)
      * ```
@@ -416,8 +503,20 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *     .productType(ProductType.INTRADAY)
      *     .orderType(MultiLegOrderType.TWO_LEG)
      *     .legs(new MultiLegOrderLegsBuilder()
-     *         .leg1(new MultiLegOrderLegBuilder().symbol("NSE:NIFTY24JUN22500CE").side(OrderSide.BUY).qty(50).type(OrderType.LIMIT).limitPrice(100.0).build())
-     *         .leg2(new MultiLegOrderLegBuilder().symbol("NSE:NIFTY24JUN22500PE").side(OrderSide.SELL).qty(50).type(OrderType.LIMIT).limitPrice(100.0).build())
+     *         .leg1(new MultiLegOrderLegBuilder()
+     *             .symbol(Symbol.option(Exchange.NSE, "NIFTY24JUN22500CE"))
+     *             .side(OrderSide.BUY)
+     *             .qty(50)
+     *             .type(OrderType.LIMIT)
+     *             .limitPrice(100.0)
+     *             .build())
+     *         .leg2(new MultiLegOrderLegBuilder()
+     *             .symbol(Symbol.option(Exchange.NSE, "NIFTY24JUN22500PE"))
+     *             .side(OrderSide.SELL)
+     *             .qty(50)
+     *             .type(OrderType.LIMIT)
+     *             .limitPrice(100.0)
+     *             .build())
      *         .build())
      *     .build();
      *
@@ -472,8 +571,18 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val orders = listOf(
-     *     ModifyOrderParams { id = "order-123"; qty = 15; type = OrderType.LIMIT; limitPrice = 655.0 },
-     *     ModifyOrderParams { id = "order-456"; qty = 20; type = OrderType.LIMIT; limitPrice = 700.0 }
+     *     ModifyOrderParams {
+     *         id = "order-123"
+     *         qty = 15
+     *         type = OrderType.LIMIT
+     *         limitPrice = 655.0
+     *     },
+     *     ModifyOrderParams {
+     *         id = "order-456"
+     *         qty = 20
+     *         type = OrderType.LIMIT
+     *         limitPrice = 700.0
+     *     }
      * )
      * val results = fyers.modifyMultiOrder(orders)
      * ```
@@ -481,8 +590,18 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Java:**
      * ```java
      * List<ModifyOrderParams> orders = Arrays.asList(
-     *     new ModifyOrderParamsBuilder().id("order-123").qty(15).type(OrderType.LIMIT).limitPrice(655.0).build(),
-     *     new ModifyOrderParamsBuilder().id("order-456").qty(20).type(OrderType.LIMIT).limitPrice(700.0).build()
+     *     new ModifyOrderParamsBuilder()
+     *         .id("order-123")
+     *         .qty(15)
+     *         .type(OrderType.LIMIT)
+     *         .limitPrice(655.0)
+     *         .build(),
+     *     new ModifyOrderParamsBuilder()
+     *         .id("order-456")
+     *         .qty(20)
+     *         .type(OrderType.LIMIT)
+     *         .limitPrice(700.0)
+     *         .build()
      * );
      *
      * List<MultiOrderResult> results = fyers.modifyMultiOrder(orders);
@@ -499,10 +618,16 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Cancels an existing order.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val orderId = fyers.cancelOrder("order-123")
      * println("Cancelled: $orderId")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * String orderId = fyers.cancelOrder("order-123");
+     * System.out.println("Cancelled: " + orderId);
      * ```
      *
      * @param orderId The order ID to cancel
@@ -516,7 +641,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Cancels multiple orders in a single request.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val results = fyers.cancelMultiOrder(listOf("order-123", "order-456"))
      * results.forEach { result ->
@@ -524,6 +649,20 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *         println("Cancelled: ${result.body?.id}")
      *     } else {
      *         println("Failed: ${result.body?.message}")
+     *     }
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<MultiOrderResult> results = fyers.cancelMultiOrder(
+     *     Arrays.asList("order-123", "order-456")
+     * );
+     * for (MultiOrderResult result : results) {
+     *     if (result.isSuccess()) {
+     *         System.out.println("Cancelled: " + result.getBody().getId());
+     *     } else {
+     *         System.out.println("Failed: " + result.getBody().getMessage());
      *     }
      * }
      * ```
@@ -539,11 +678,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets all orders (order book).
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val orders = fyers.getOrders()
      * orders.forEach { order ->
      *     println("${order.id}: ${order.symbol} - ${order.status}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<OrderItem> orders = fyers.getOrders();
+     * for (OrderItem order : orders) {
+     *     System.out.println(order.getId() + ": " + order.getSymbol() + " - " + order.getStatus());
      * }
      * ```
      *
@@ -556,12 +703,21 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets a specific order by ID.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val order = fyers.getOrderById("2420611000001")
      * order?.let {
      *     println("Order: ${it.symbol} - Status: ${it.status}")
      *     println("Quantity: ${it.quantity}, Price: ${it.limitPrice}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * OrderItem order = fyers.getOrderById("2420611000001");
+     * if (order != null) {
+     *     System.out.println("Order: " + order.getSymbol() + " - Status: " + order.getStatus());
+     *     System.out.println("Quantity: " + order.getQuantity() + ", Price: " + order.getLimitPrice());
      * }
      * ```
      *
@@ -579,11 +735,11 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Order tags are custom identifiers you can assign when placing orders.
      * This method filters the order book to return only orders with the specified tag.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Place order with tag
      * val params = PlaceOrderParams {
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     qty = 1
      *     type = OrderType.MARKET
      *     side = OrderSide.BUY
@@ -600,6 +756,27 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * }
      * ```
      *
+     * **Java:**
+     * ```java
+     * // Place order with tag
+     * PlaceOrderParams params = new PlaceOrderParamsBuilder()
+     *     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
+     *     .qty(1)
+     *     .type(OrderType.MARKET)
+     *     .side(OrderSide.BUY)
+     *     .productType(ProductType.INTRADAY)
+     *     .validity(OrderValidity.DAY)
+     *     .orderTag("my-strategy-1")
+     *     .build();
+     * fyers.placeOrder(params);
+     *
+     * // Later, retrieve orders by tag
+     * List<OrderItem> orders = fyers.getOrdersByTag("my-strategy-1");
+     * for (OrderItem order : orders) {
+     *     System.out.println(order.getId() + ": " + order.getSymbol() + " - " + order.getStatus());
+     * }
+     * ```
+     *
      * @param orderTag The order tag to filter by
      * @return List of [OrderItem] orders matching the tag
      * @throws FyersApiException if API call fails
@@ -611,11 +788,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets all trades (trade book).
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val trades = fyers.getTrades()
      * trades.forEach { trade ->
      *     println("${trade.symbol}: ${trade.tradedQuantity} @ ${trade.tradedPrice}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<TradeItem> trades = fyers.getTrades();
+     * for (TradeItem trade : trades) {
+     *     System.out.println(trade.getSymbol() + ": " + trade.getTradedQuantity() + " @ " + trade.getTradedPrice());
      * }
      * ```
      *
@@ -631,12 +816,21 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Returns all executed trades for orders placed with the specified tag.
      * Useful for tracking trades from a specific strategy or batch of orders.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val trades = fyers.getTradesByTag("my-strategy-1")
      * trades.forEach { trade ->
      *     println("${trade.symbol}: ${trade.tradedQuantity} @ ${trade.tradedPrice}")
      *     println("Order ID: ${trade.orderId}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<TradeItem> trades = fyers.getTradesByTag("my-strategy-1");
+     * for (TradeItem trade : trades) {
+     *     System.out.println(trade.getSymbol() + ": " + trade.getTradedQuantity() + " @ " + trade.getTradedPrice());
+     *     System.out.println("Order ID: " + trade.getOrderId());
      * }
      * ```
      *
@@ -653,11 +847,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets all positions.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val positions = fyers.getPositions()
      * positions.netPositions.forEach { position ->
      *     println("${position.symbol}: PnL=${position.realizedPl}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * PositionsData positions = fyers.getPositions();
+     * for (PositionItem position : positions.getNetPositions()) {
+     *     System.out.println(position.getSymbol() + ": PnL=" + position.getRealizedPl());
      * }
      * ```
      *
@@ -673,13 +875,24 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Places a market order to close the specified position. The position ID
      * can be obtained from [getPositions].
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Get positions and exit a specific one
      * val positions = fyers.getPositions()
      * positions.netPositions.firstOrNull()?.let { position ->
      *     fyers.exitPositionById(position.id)
      *     println("Exited position: ${position.symbol}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Get positions and exit a specific one
+     * PositionsData positions = fyers.getPositions();
+     * if (!positions.getNetPositions().isEmpty()) {
+     *     PositionItem position = positions.getNetPositions().get(0);
+     *     fyers.exitPositionById(position.getId());
+     *     System.out.println("Exited position: " + position.getSymbol());
      * }
      * ```
      *
@@ -696,12 +909,20 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Places market orders to close all specified positions in a single API call.
      * More efficient than calling [exitPositionById] multiple times.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Exit specific positions
      * val positionIds = listOf("position-123", "position-456")
      * fyers.exitPositionsByIds(positionIds)
      * println("Exited ${positionIds.size} positions")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Exit specific positions
+     * List<String> positionIds = Arrays.asList("position-123", "position-456");
+     * fyers.exitPositionsByIds(positionIds);
+     * System.out.println("Exited " + positionIds.size() + " positions");
      * ```
      *
      * @param positionIds List of position IDs to exit
@@ -717,11 +938,18 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Places market orders to close all open positions across all segments.
      * Use with caution as this affects all positions in the account.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Emergency exit all positions
      * fyers.exitAllPositions()
      * println("All positions closed")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Emergency exit all positions
+     * fyers.exitAllPositions();
+     * System.out.println("All positions closed");
      * ```
      *
      * @throws FyersApiException if API call fails
@@ -773,7 +1001,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val params = ConvertPositionParams {
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     positionSide = PositionSide.LONG
      *     convertFrom = ProductType.INTRADAY
      *     convertTo = ProductType.CNC
@@ -786,7 +1014,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Java:**
      * ```java
      * ConvertPositionParams params = new ConvertPositionParamsBuilder()
-     *     .symbol("NSE:SBIN-EQ")
+     *     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
      *     .positionSide(PositionSide.LONG)
      *     .convertFrom(ProductType.INTRADAY)
      *     .convertTo(ProductType.CNC)
@@ -810,13 +1038,22 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Useful for quickly canceling pending orders linked to a specific position
      * or all pending orders if no position ID is specified.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Cancel all pending orders
      * fyers.cancelPendingOrders()
      *
      * // Cancel pending orders for a specific position
      * fyers.cancelPendingOrders(positionId = "position-123")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Cancel all pending orders
+     * fyers.cancelPendingOrders();
+     *
+     * // Cancel pending orders for a specific position
+     * fyers.cancelPendingOrders("position-123");
      * ```
      *
      * @param positionId Optional position ID to cancel specific position's pending orders
@@ -832,11 +1069,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets holdings (portfolio).
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val holdings = fyers.getHoldings()
      * holdings.holdings.forEach { holding ->
      *     println("${holding.symbol}: ${holding.quantity} shares")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * HoldingsData holdings = fyers.getHoldings();
+     * for (HoldingItem holding : holdings.getHoldings()) {
+     *     System.out.println(holding.getSymbol() + ": " + holding.getQuantity() + " shares");
      * }
      * ```
      *
@@ -854,7 +1099,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val params = HistoryParams {
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     resolution = Resolution.DAY
      *     dateFormat = DateFormat.EPOCH
      *     rangeFrom = "1609459200"
@@ -866,7 +1111,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Java:**
      * ```java
      * HistoryParams params = new HistoryParamsBuilder()
-     *     .symbol("NSE:SBIN-EQ")
+     *     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
      *     .resolution(Resolution.DAY)
      *     .dateFormat(DateFormat.EPOCH)
      *     .rangeFrom("1609459200")
@@ -887,11 +1132,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets real-time quotes for symbols.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val quotes = fyers.getQuotes(listOf("NSE:SBIN-EQ", "NSE:RELIANCE-EQ"))
+     * val quotes = fyers.getQuotes(listOf(NSE.equity("SBIN"), NSE.equity("RELIANCE")))
      * quotes.forEach { quote ->
      *     println("${quote.name}: LTP=${quote.values?.lastPrice}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<QuoteItem> quotes = fyers.getQuotes(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN"), Symbol.equity(Exchange.NSE, "RELIANCE")));
+     * for (QuoteItem quote : quotes) {
+     *     System.out.println(quote.getName() + ": LTP=" + quote.getValues().getLastPrice());
      * }
      * ```
      *
@@ -906,11 +1159,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets market depth (Level 2) data.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
-     * val depth = fyers.getMarketDepth(symbol = "NSE:SBIN-EQ")
+     * val depth = fyers.getMarketDepth(symbol = NSE.equity("SBIN"))
      * depth.forEach { (symbol, data) ->
      *     println("$symbol: ${data.bids}, ${data.asks}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * Map<String, MarketDepthData> depth = fyers.getMarketDepth(Symbol.equity(Exchange.NSE, "SBIN"));
+     * for (Map.Entry<String, MarketDepthData> entry : depth.entrySet()) {
+     *     System.out.println(entry.getKey() + ": " + entry.getValue().getBids() + ", " + entry.getValue().getAsks());
      * }
      * ```
      *
@@ -927,14 +1188,22 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets option chain data.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val optionChain = fyers.getOptionChain(
-     *     symbol = "NSE:NIFTY50-INDEX",
+     *     symbol = NSE.index("NIFTY50"),
      *     strikeCount = 10
      * )
      * optionChain.optionsChain?.forEach { entry ->
      *     println("Strike: ${entry.strikePrice}, LTP: ${entry.lastPrice}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * OptionChainData optionChain = fyers.getOptionChain(Symbol.index(Exchange.NSE, "NIFTY50"), 10);
+     * for (OptionChainEntry entry : optionChain.getOptionsChain()) {
+     *     System.out.println("Strike: " + entry.getStrikePrice() + ", LTP: " + entry.getLastPrice());
      * }
      * ```
      *
@@ -952,11 +1221,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets market status for all exchanges and segments.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val status = fyers.getMarketStatus()
      * status.forEach { item ->
      *     println("${item.exchange}/${item.segment}: ${item.status}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<MarketStatusItem> status = fyers.getMarketStatus();
+     * for (MarketStatusItem item : status) {
+     *     System.out.println(item.getExchange() + "/" + item.getSegment() + ": " + item.getStatus());
      * }
      * ```
      *
@@ -970,11 +1247,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets symbol master data for a specific exchange/segment.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val symbols = fyers.getSymbolMaster(SymbolMasterSegment.NSE_CM)
      * symbols.forEach { (symbol, data) ->
      *     println("$symbol: ${data.symDetails}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * Map<String, SymbolMasterItem> symbols = fyers.getSymbolMaster(SymbolMasterSegment.NSE_CM);
+     * for (Map.Entry<String, SymbolMasterItem> entry : symbols.entrySet()) {
+     *     System.out.println(entry.getKey() + ": " + entry.getValue().getSymDetails());
      * }
      * ```
      *
@@ -994,7 +1279,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val items = listOf(SpanMarginItem {
-     *     symbol = "NSE:NIFTY24JUNFUT"
+     *     symbol = NSE.future("NIFTY24JUNFUT")
      *     qty = 50
      *     side = OrderSide.BUY
      *     type = OrderType.MARKET
@@ -1007,7 +1292,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * ```java
      * List<SpanMarginItem> items = Arrays.asList(
      *     new SpanMarginItemBuilder()
-     *         .symbol("NSE:NIFTY24JUNFUT")
+     *         .symbol(Symbol.future(Exchange.NSE, "NIFTY24JUNFUT"))
      *         .qty(50)
      *         .side(OrderSide.BUY)
      *         .type(OrderType.MARKET)
@@ -1032,7 +1317,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * **Kotlin:**
      * ```kotlin
      * val items = listOf(MultiOrderMarginItem {
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     qty = 100
      *     side = OrderSide.BUY
      *     type = OrderType.MARKET
@@ -1045,7 +1330,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * ```java
      * List<MultiOrderMarginItem> items = Arrays.asList(
      *     new MultiOrderMarginItemBuilder()
-     *         .symbol("NSE:SBIN-EQ")
+     *         .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
      *         .qty(100)
      *         .side(OrderSide.BUY)
      *         .type(OrderType.MARKET)
@@ -1073,7 +1358,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * ```kotlin
      * val params = PlaceGttOrderParams {
      *     side = OrderSide.BUY
-     *     symbol = "NSE:SBIN-EQ"
+     *     symbol = NSE.equity("SBIN")
      *     productType = ProductType.CNC
      *     orderInfo = GttOrderInfo {
      *         leg1 = GttOrderLeg { price = 605.0; triggerPrice = 600.0; qty = 10 }
@@ -1086,7 +1371,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * ```java
      * PlaceGttOrderParams params = new PlaceGttOrderParamsBuilder()
      *     .side(OrderSide.BUY)
-     *     .symbol("NSE:SBIN-EQ")
+     *     .symbol(Symbol.equity(Exchange.NSE, "SBIN"))
      *     .productType(ProductType.CNC)
      *     .orderInfo(new GttOrderInfoBuilder()
      *         .leg1(new GttOrderLegBuilder().price(605.0).triggerPrice(600.0).qty(10).build())
@@ -1147,7 +1432,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * Removes the GTT order from the system. Once cancelled, the order will no longer
      * trigger even if the price condition is met.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Cancel a specific GTT order
      * fyers.cancelGttOrder("gtt-order-123")
@@ -1157,6 +1442,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * val gttOrders = fyers.getGttOrders()
      * gttOrders.forEach { order ->
      *     fyers.cancelGttOrder(order.id)
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Cancel a specific GTT order
+     * fyers.cancelGttOrder("gtt-order-123");
+     * System.out.println("GTT order cancelled");
+     *
+     * // Cancel all GTT orders
+     * List<GttOrderItem> gttOrders = fyers.getGttOrders();
+     * for (GttOrderItem order : gttOrders) {
+     *     fyers.cancelGttOrder(order.getId());
      * }
      * ```
      *
@@ -1170,11 +1468,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets all GTT orders (GTT order book).
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val gttOrders = fyers.getGttOrders()
      * gttOrders.forEach { order ->
      *     println("${order.id}: ${order.symbol} - ${order.status}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<GttOrderItem> gttOrders = fyers.getGttOrders();
+     * for (GttOrderItem order : gttOrders) {
+     *     System.out.println(order.getId() + ": " + order.getSymbol() + " - " + order.getStatus());
      * }
      * ```
      *
@@ -1191,10 +1497,16 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * Sends a request to generate TPIN which will be delivered to the user via SMS/email.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * fyers.generateTpin()
      * println("TPIN request sent. Check SMS/email.")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * fyers.generateTpin();
+     * System.out.println("TPIN request sent. Check SMS/email.");
      * ```
      *
      * @return Empty string on success
@@ -1206,11 +1518,19 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
     /**
      * Gets eDIS details for holding authorizations.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val details = fyers.getEdisDetails()
      * details.forEach { item ->
      *     println("ISIN: ${item.isin}, Status: ${item.status}")
+     * }
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * List<EdisDetailsItem> details = fyers.getEdisDetails();
+     * for (EdisDetailsItem item : details) {
+     *     System.out.println("ISIN: " + item.getIsin() + ", Status: " + item.getStatus());
      * }
      * ```
      *
@@ -1228,7 +1548,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * val records = listOf(EdisRecord {
      *     isinCode = "INE114A01011"
      *     qty = "1"
-     *     symbol = "NSE:SAIL-EQ"
+     *     symbol = NSE.equity("SAIL")
      * })
      * val cdslForm = fyers.initiateEdis(records)
      * ```
@@ -1239,7 +1559,7 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *     new EdisRecordBuilder()
      *         .isinCode("INE114A01011")
      *         .qty("1")
-     *         .symbol("NSE:SAIL-EQ")
+     *         .symbol(Symbol.equity(Exchange.NSE, "SAIL"))
      *         .build()
      * );
      *
@@ -1261,12 +1581,20 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      * to verify if the authorization was successful. Use this after the user completes
      * the CDSL authorization flow.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * // Check eDIS transaction status
      * val inquiry = fyers.inquireEdis("base64EncodedTransactionId")
      * println("Success count: ${inquiry.successCount}")
      * println("Failed count: ${inquiry.failedCount}")
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * // Check eDIS transaction status
+     * EdisInquiryData inquiry = fyers.inquireEdis("base64EncodedTransactionId");
+     * System.out.println("Success count: " + inquiry.getSuccessCount());
+     * System.out.println("Failed count: " + inquiry.getFailedCount());
      * ```
      *
      * @param transactionId Base64 encoded transaction ID
@@ -1287,12 +1615,46 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * The client is automatically tracked and will be closed when [close] is called.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val client = fyers.createTbtStreamClient()
-     * client.addListener(myListener)
+     * client.addListener(object : TbtStreamListener {
+     *     override fun onConnected() {
+     *         client.subscribe(listOf(NSE.equity("SBIN")))
+     *     }
+     *     override fun onDepthUpdate(update: WsDepthUpdate) {
+     *         println("${update.symbol}: ${update.bids.size} bids")
+     *     }
+     *     override fun onDisconnected(code: Int, reason: String) { }
+     *     override fun onError(error: Throwable) {
+     *         error.printStackTrace()
+     *     }
+     *     // Other optional callbacks: onSymbolUpdate(), onReconnecting(), onReconnected()
+     * })
      * client.connect()
-     * client.subscribe(listOf("NSE:SBIN-EQ"))
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * TbtStreamClient client = fyers.createTbtStreamClient();
+     * client.addListener(new TbtStreamListener() {
+     *     @Override
+     *     public void onConnected() {
+     *         client.subscribe(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN")));
+     *     }
+     *     @Override
+     *     public void onDepthUpdate(WsDepthUpdate update) {
+     *         System.out.println(update.getSymbol() + ": " + update.getBids().size() + " bids");
+     *     }
+     *     @Override
+     *     public void onDisconnected(int code, String reason) { }
+     *     @Override
+     *     public void onError(Throwable error) {
+     *         error.printStackTrace();
+     *     }
+     *     // Other optional callbacks: onSymbolUpdate(), onReconnecting(), onReconnected()
+     * });
+     * client.connect();
      * ```
      *
      * @param maxReconnectAttempts Maximum reconnection attempts, 1-20 (default: 5)
@@ -1326,16 +1688,46 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * The client is automatically tracked and will be closed when [close] is called.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val client = fyers.createOrderStreamClient()
      * client.addListener(object : OrderStreamListener {
-     *     override fun onConnected() { println("Connected!") }
-     *     override fun onOrderUpdate(order: WsOrderUpdate) { println("Order: ${order.id}") }
-     *     override fun onDisconnected(code: Int, reason: String) {}
-     *     override fun onError(error: Throwable) { error.printStackTrace() }
+     *     override fun onConnected() {
+     *         println("Connected!")
+     *     }
+     *     override fun onOrderUpdate(order: WsOrderUpdate) {
+     *         println("Order: ${order.id} - ${order.status}")
+     *     }
+     *     override fun onDisconnected(code: Int, reason: String) { }
+     *     override fun onError(error: Throwable) {
+     *         error.printStackTrace()
+     *     }
+     *     // Other optional callbacks: onTradeUpdate(), onPositionUpdate(), onEdisUpdate(), etc.
      * })
      * client.connect()
+     * ```
+     *
+     * **Java:**
+     * ```java
+     * OrderStreamClient client = fyers.createOrderStreamClient();
+     * client.addListener(new OrderStreamListener() {
+     *     @Override
+     *     public void onConnected() {
+     *         System.out.println("Connected!");
+     *     }
+     *     @Override
+     *     public void onOrderUpdate(WsOrderUpdate order) {
+     *         System.out.println("Order: " + order.getId() + " - " + order.getStatus());
+     *     }
+     *     @Override
+     *     public void onDisconnected(int code, String reason) { }
+     *     @Override
+     *     public void onError(Throwable error) {
+     *         error.printStackTrace();
+     *     }
+     *     // Other optional callbacks: onTradeUpdate(), onPositionUpdate(), onEdisUpdate(), etc.
+     * });
+     * client.connect();
      * ```
      *
      * @param maxReconnectAttempts Maximum reconnection attempts, 1-20 (default: 5)
@@ -1370,30 +1762,55 @@ class Fyers private constructor(internal val config: FyersConfig) : Closeable {
      *
      * The client is automatically tracked and will be closed when [close] is called.
      *
-     * Example:
+     * **Kotlin:**
      * ```kotlin
      * val client = fyers.createMarketFeedClient()
      * client.addListener(object : MarketFeedListener {
      *     override fun onConnected() {
-     *         client.subscribe(listOf("NSE:SBIN-EQ", "NSE:HDFCBANK-EQ"))  // Quotes (default)
-     *         client.subscribe(listOf("NSE:SBIN-EQ"), DataType.DEPTH)    // 5-level depth
+     *         client.subscribe(listOf(NSE.equity("SBIN"), NSE.equity("HDFCBANK")))  // Quotes (default)
+     *         client.subscribe(listOf(NSE.equity("SBIN")), DataType.DEPTH)          // 5-level depth
      *     }
-     *     override fun onQuoteUpdate(update: MarketQuoteUpdate) {
+     *     override fun onFullQuoteUpdate(update: MarketQuoteUpdate) {
      *         println("${update.symbol}: LTP=${update.ltp}")
-     *     }
-     *     override fun onIndexUpdate(update: MarketIndexUpdate) {
-     *         println("${update.symbol}: ${update.ltp}")
      *     }
      *     override fun onDepthUpdate(update: MarketDepthUpdate) {
      *         println("${update.symbol}: ${update.bids.size} bid levels")
      *     }
-     *     override fun onDisconnected(code: Int, reason: String) {}
-     *     override fun onError(error: Throwable) { error.printStackTrace() }
+     *     override fun onDisconnected(code: Int, reason: String) { }
+     *     override fun onError(error: Throwable) {
+     *         error.printStackTrace()
+     *     }
+     *     // Other optional callbacks: onFullIndexUpdate(), onLiteQuoteUpdate(), onLiteIndexUpdate(), etc.
      * })
      * client.connect()
+     * ```
      *
-     * // Enable lite mode for LTP only (reduced bandwidth)
-     * client.setMode(DataMode.LITE)
+     * **Java:**
+     * ```java
+     * MarketFeedClient client = fyers.createMarketFeedClient();
+     * client.addListener(new MarketFeedListener() {
+     *     @Override
+     *     public void onConnected() {
+     *         client.subscribe(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN"), Symbol.equity(Exchange.NSE, "HDFCBANK")));  // Quotes (default)
+     *         client.subscribe(Arrays.asList(Symbol.equity(Exchange.NSE, "SBIN")), DataType.DEPTH);                          // 5-level depth
+     *     }
+     *     @Override
+     *     public void onFullQuoteUpdate(MarketQuoteUpdate update) {
+     *         System.out.println(update.getSymbol() + ": LTP=" + update.getLtp());
+     *     }
+     *     @Override
+     *     public void onDepthUpdate(MarketDepthUpdate update) {
+     *         System.out.println(update.getSymbol() + ": " + update.getBids().size() + " bid levels");
+     *     }
+     *     @Override
+     *     public void onDisconnected(int code, String reason) { }
+     *     @Override
+     *     public void onError(Throwable error) {
+     *         error.printStackTrace();
+     *     }
+     *     // Other optional callbacks: onFullIndexUpdate(), onLiteQuoteUpdate(), onLiteIndexUpdate(), etc.
+     * });
+     * client.connect();
      * ```
      *
      * @param maxReconnectAttempts Maximum reconnection attempts, 1-20 (default: 5)

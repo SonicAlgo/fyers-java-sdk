@@ -5,6 +5,7 @@ import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.DataResponse
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 
 /** Initiates eDIS transaction via API. */
 @JvmSynthetic
@@ -22,7 +23,7 @@ internal fun executeInitiateEdis(apiClient: ApiClient, records: List<EdisRecord>
  *
  * @property isinCode ISIN code of the security
  * @property qty Quantity to authorize (as string)
- * @property symbol Symbol in FYERS format (e.g., "NSE:SAIL-EQ")
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SAIL-EQ"). Use [Symbol] utility to build symbols.
  */
 @GenerateBuilder
 data class EdisRecord(

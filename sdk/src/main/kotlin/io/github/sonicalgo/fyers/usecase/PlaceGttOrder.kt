@@ -7,6 +7,7 @@ import io.github.sonicalgo.fyers.common.OrderSide
 import io.github.sonicalgo.fyers.common.ProductType
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Places a GTT order via API. */
@@ -26,7 +27,7 @@ internal fun executePlaceGttOrder(apiClient: ApiClient, params: PlaceGttOrderPar
  * GTT orders remain valid for 365 days or until triggered/cancelled.
  *
  * @property side Order side: BUY or SELL
- * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ")
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ"). Use [Symbol] utility to build symbols.
  * @property productType Product type: CNC, INTRADAY, MARGIN
  * @property orderInfo Order information containing leg details
  */
@@ -41,8 +42,8 @@ data class PlaceGttOrderParams(
 /**
  * Order information for GTT order containing leg details.
  *
- * @property leg1 First leg of the GTT order (Mandatory)
- * @property leg2 Second leg for OCO orders (Optional for single GTT, Mandatory for OCO)
+ * @property leg1 First leg of the GTT order
+ * @property leg2 Second leg for OCO orders (optional for single GTT)
  */
 @GenerateBuilder
 data class GttOrderInfo(

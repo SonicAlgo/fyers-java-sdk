@@ -99,36 +99,4 @@ internal class ApiClient(
         }
     }
 
-    /**
-     * Makes a GET request to an arbitrary URL without authentication.
-     * Used for public endpoints like symbol master files.
-     *
-     * @param T Response type
-     * @param url Full URL to fetch
-     * @return Parsed response of type T
-     * @throws FyersApiException if the request fails
-     */
-    inline fun <reified T> getFromUrl(url: String): T {
-        val request = Request.Builder()
-            .url(url)
-            .get()
-            .build()
-
-        try {
-            val response = fyersClientProvider.httpClient.newCall(request).execute()
-            response.use {
-                val responseBody = it.body.string()
-
-                if (it.isSuccessful) {
-                    return objectMapper.readValue(responseBody, object : TypeReference<T>() {})
-                }
-
-                handleError(responseBody, it.code)
-            }
-        } catch (e: SdkException) {
-            throw e
-        } catch (e: Exception) {
-            throw createNetworkException(e)
-        }
-    }
 }

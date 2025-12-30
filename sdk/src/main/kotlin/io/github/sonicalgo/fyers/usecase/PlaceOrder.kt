@@ -5,6 +5,7 @@ import io.github.sonicalgo.builder.GenerateBuilder
 import io.github.sonicalgo.fyers.common.*
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 import io.github.sonicalgo.fyers.validation.Validators
 
 /** Places a single order via API. */
@@ -22,20 +23,20 @@ internal fun executePlaceOrder(apiClient: ApiClient, params: PlaceOrderParams): 
 /**
  * Request parameters for placing a single order.
  *
- * @property symbol Symbol in FYERS format. Use `NSE.equity("SBIN")` in Kotlin or `Symbol.equity(Exchange.NSE, "SBIN")` in Java (Required)
- * @property qty The quantity - should be in multiples of lot size for derivatives (Required)
- * @property type Order type: LIMIT, MARKET, STOP(SL-M), STOP_LIMIT(SL-L) (Required)
- * @property side Order side: BUY or SELL (Required)
- * @property productType Product type: CNC, INTRADAY, MARGIN, CO, BO, MTF (Required)
- * @property limitPrice Limit price - required for LIMIT and STOP_LIMIT orders. Default: 0.0
- * @property stopPrice Stop/trigger price - required for STOP and STOP_LIMIT orders. Default: 0.0
- * @property disclosedQty Disclosed quantity - allowed only for Equity. Default: 0
- * @property validity Order validity: DAY or IOC (Required)
- * @property offlineOrder false when market is open, true for AMO (After Market Order). Default: false
- * @property stopLoss Stop loss price in points - required for CO and BO orders. Default: 0.0
- * @property takeProfit Take profit price in points - required for BO orders only. Default: 0.0
- * @property orderTag Optional tag to assign to the order. Alphanumeric, max 30 chars
- * @property isSliceOrder When true, large orders are split into smaller orders if quantity exceeds freeze quantity. Default: false
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ"). Use [Symbol] utility to build symbols.
+ * @property qty The quantity - should be in multiples of lot size for derivatives
+ * @property type Order type: LIMIT, MARKET, STOP(SL-M), STOP_LIMIT(SL-L)
+ * @property side Order side: BUY or SELL
+ * @property productType Product type: CNC, INTRADAY, MARGIN, CO, BO, MTF
+ * @property limitPrice Limit price - required for LIMIT and STOP_LIMIT orders (default: 0.0)
+ * @property stopPrice Stop/trigger price - required for STOP and STOP_LIMIT orders (default: 0.0)
+ * @property disclosedQty Disclosed quantity - allowed only for Equity (default: 0)
+ * @property validity Order validity: DAY or IOC
+ * @property offlineOrder false when market is open, true for AMO (default: false)
+ * @property stopLoss Stop loss price in points - required for CO and BO orders (default: 0.0)
+ * @property takeProfit Take profit price in points - required for BO orders only (default: 0.0)
+ * @property orderTag Optional tag to assign to the order (alphanumeric, max 30 chars)
+ * @property isSliceOrder When true, large orders are split if quantity exceeds freeze quantity (default: false)
  */
 @GenerateBuilder
 data class PlaceOrderParams(

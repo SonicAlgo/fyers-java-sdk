@@ -9,6 +9,7 @@ import io.github.sonicalgo.fyers.websocket.marketFeed.hsm.HsmProtocol
 import io.github.sonicalgo.fyers.websocket.marketFeed.hsm.HsmResponseParser
 import io.github.sonicalgo.fyers.websocket.marketFeed.hsm.SubscriptionType
 import io.github.sonicalgo.fyers.websocket.marketFeed.hsm.SymbolTokenConverter
+import io.github.sonicalgo.fyers.websocket.tbt.TbtStreamClient
 import okhttp3.OkHttpClient
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -42,7 +43,7 @@ enum class DataMode {
  * **RECOMMENDED** for most market data use cases. Uses Fyers binary HSM protocol
  * at wss://socket.fyers.in/hsm/v1-5/prod.
  *
- * For 50-level depth, use [io.github.sonicalgo.fyers.websocket.tbt.TbtStreamClient] instead.
+ * For 50-level depth, use [TbtStreamClient] instead.
  *
  * ## Features
  * - Real-time quotes with LTP, OHLC, bid/ask, volume, OI

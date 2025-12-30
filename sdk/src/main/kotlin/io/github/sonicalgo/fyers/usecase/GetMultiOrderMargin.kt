@@ -8,6 +8,7 @@ import io.github.sonicalgo.fyers.common.OrderType
 import io.github.sonicalgo.fyers.common.ProductType
 import io.github.sonicalgo.fyers.config.ApiClient
 import io.github.sonicalgo.fyers.config.FyersConstants
+import io.github.sonicalgo.fyers.util.Symbol
 
 /** Calculates margin for multiple orders via API. */
 @JvmSynthetic
@@ -23,15 +24,15 @@ internal fun executeGetMultiOrderMargin(apiClient: ApiClient, items: List<MultiO
 /**
  * Individual order item for multi-order margin calculation.
  *
- * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ")
+ * @property symbol Symbol in FYERS format (e.g., "NSE:SBIN-EQ"). Use [Symbol] utility to build symbols.
  * @property qty Quantity of the order
  * @property side Order side: BUY or SELL
  * @property type Order type: LIMIT, MARKET, STOP, STOP_LIMIT
  * @property productType Product type: CNC, INTRADAY, MARGIN, CO, BO
- * @property limitPrice Limit price for the order (default 0.0)
- * @property stopLoss Stop loss price for CO/BO orders (default 0.0)
- * @property stopPrice Stop/trigger price for SL orders (default 0.0)
- * @property takeProfit Take profit price for BO orders (default 0.0)
+ * @property limitPrice Limit price for the order (default: 0.0)
+ * @property stopLoss Stop loss price for CO/BO orders (default: 0.0)
+ * @property stopPrice Stop/trigger price for SL orders (default: 0.0)
+ * @property takeProfit Take profit price for BO orders (default: 0.0)
  */
 @GenerateBuilder
 data class MultiOrderMarginItem(

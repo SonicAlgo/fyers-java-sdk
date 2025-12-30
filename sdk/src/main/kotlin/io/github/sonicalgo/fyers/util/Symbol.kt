@@ -5,16 +5,21 @@ import io.github.sonicalgo.fyers.common.Exchange
 /**
  * Symbol builder utilities for constructing Fyers trading symbols.
  *
- * Both Kotlin and Java use the same API:
- *
+ * **Kotlin:**
+ * ```kotlin
+ * NSE.equity("SBIN")              // "NSE:SBIN-EQ"
+ * NSE.index("NIFTY50")            // "NSE:NIFTY50-INDEX"
+ * NSE.future("NIFTY24JUNFUT")     // "NSE:NIFTY24JUNFUT"
+ * NSE.option("NIFTY2461322500PE") // "NSE:NIFTY2461322500PE"
  * ```
- * Symbol.equity(NSE, "SBIN")            // "NSE:SBIN-EQ"
- * Symbol.index(NSE, "NIFTY50")          // "NSE:NIFTY50-INDEX"
- * Symbol.future(NSE, "NIFTY24JUNFUT")   // "NSE:NIFTY24JUNFUT"
- * Symbol.option(NSE, "NIFTY2461322500PE")  // "NSE:NIFTY2461322500PE"
- * ```
  *
- * Kotlin also supports extension functions: `NSE.equity("SBIN")`
+ * **Java:**
+ * ```java
+ * Symbol.equity(Exchange.NSE, "SBIN")              // "NSE:SBIN-EQ"
+ * Symbol.index(Exchange.NSE, "NIFTY50")            // "NSE:NIFTY50-INDEX"
+ * Symbol.future(Exchange.NSE, "NIFTY24JUNFUT")     // "NSE:NIFTY24JUNFUT"
+ * Symbol.option(Exchange.NSE, "NIFTY2461322500PE") // "NSE:NIFTY2461322500PE"
+ * ```
  */
 object Symbol {
 
@@ -90,7 +95,6 @@ object Symbol {
  *
  * Example:
  * ```kotlin
- * Symbol.equity(NSE, "SBIN")  // "NSE:SBIN-EQ"
  * NSE.equity("SBIN")          // Kotlin shorthand
  * ```
  */
@@ -101,7 +105,6 @@ fun Exchange.equity(symbol: String): String = Symbol.equity(this, symbol)
  *
  * Example:
  * ```kotlin
- * Symbol.index(NSE, "NIFTY50")  // "NSE:NIFTY50-INDEX"
  * NSE.index("NIFTY50")          // Kotlin shorthand
  * ```
  */
@@ -112,7 +115,6 @@ fun Exchange.index(symbol: String): String = Symbol.index(this, symbol)
  *
  * Example:
  * ```kotlin
- * Symbol.future(NSE, "NIFTY24JUNFUT")  // "NSE:NIFTY24JUNFUT"
  * NSE.future("NIFTY24JUNFUT")          // Kotlin shorthand
  * ```
  */
@@ -123,7 +125,6 @@ fun Exchange.future(symbol: String): String = Symbol.future(this, symbol)
  *
  * Example:
  * ```kotlin
- * Symbol.option(NSE, "NIFTY2461322500PE")  // "NSE:NIFTY2461322500PE"
  * NSE.option("NIFTY2461322500PE")          // Kotlin shorthand
  * ```
  */

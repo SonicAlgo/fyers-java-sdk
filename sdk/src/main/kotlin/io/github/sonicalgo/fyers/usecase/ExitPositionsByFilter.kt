@@ -23,9 +23,9 @@ internal fun executeExitPositionsByFilter(apiClient: ApiClient, params: ExitPosi
 /**
  * Request parameters for exiting positions by segment, side, and product type.
  *
- * @property segment Array of segments: EQUITY, FNO, CURRENCY, COMMODITY (Mandatory)
- * @property side Array of sides: LONG or SHORT (Mandatory)
- * @property productType Array of product types: CNC, INTRADAY, MARGIN, CO, BO (Mandatory)
+ * @property segment List of segments: EQUITY, FNO, CURRENCY, COMMODITY
+ * @property side List of sides: LONG or SHORT
+ * @property productType List of product types: CNC, INTRADAY, MARGIN, CO, BO
  */
 @GenerateBuilder
 data class ExitPositionByFilterParams(

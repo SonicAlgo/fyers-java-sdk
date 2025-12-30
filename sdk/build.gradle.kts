@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm")
+    `java-library`
     id("com.google.devtools.ksp")
     id("com.google.protobuf") version "0.9.5"
     id("com.vanniktech.maven.publish") version "0.35.0"
@@ -8,14 +9,14 @@ plugins {
 }
 
 group = "io.github.sonicalgo"
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation("io.github.sonicalgo:trading-core:1.1.1")
+    api("io.github.sonicalgo:trading-core:1.2.0")
     implementation("com.squareup.okhttp3:okhttp:5.3.0")
     implementation("com.squareup.okhttp3:logging-interceptor:5.3.0")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.20.1")
@@ -23,8 +24,8 @@ dependencies {
     implementation("com.google.protobuf:protobuf-java:4.33.1")
     implementation("com.google.protobuf:protobuf-kotlin:4.33.1")
 
-    // Builder generator
-    implementation(project(":builder-annotations"))
+    // Builder generator (compileOnly - annotation is SOURCE retention, not needed at runtime)
+    compileOnly(project(":builder-annotations"))
     ksp(project(":builder-processor"))
 }
 
@@ -67,7 +68,7 @@ mavenPublishing {
     coordinates(
         groupId = "io.github.sonicalgo",
         artifactId = "fyers-java-sdk",
-        version = "1.1.0",
+        version = "1.2.0",
     )
 
     pom {
